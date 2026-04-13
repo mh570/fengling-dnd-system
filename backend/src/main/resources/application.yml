@@ -1,0 +1,173 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fengling-remote
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  # MySQL 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/fengling?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+
+  # Elasticsearch 配置（可选，暂时禁用自动配置）
+  elasticsearch:
+    uris: http://localhost:9200
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration
+
+# JWT 配置
+jwt:
+  secret: FengLingRemoteManagement2026SecretKey@#$%^&*()SuperLongSecretKey
+  expiration: 604800000
+  header: Authorization
+  prefix: "Bearer "
+
+# 登录安全配置
+security:
+  login:
+    max-fail-attempts: 4
+    lock-duration: 86400000
+
+# 管理员账号配置（首次启动写入数据库，之后从数据库读取）
+admin:
+  username: admin
+  password: admin123
+
+# AI 大模型配置（多模型支持）
+ai:
+  providers:
+    deepseek:
+      name: DeepSeek
+      api-key: sk-35b885d9028f4eacbc5e13c0c96df9ce
+      base-url: https://api.deepseek.com
+      model: deepseek-chat
+      max-tokens: 4096
+      temperature: 0.7
+      icon: 🤖
+    # 硅基流动 SiliconFlow - 提供 DeepSeek/GLM 等模型的免费额度
+    siliconflow:
+      name: SiliconFlow
+      api-key: sk-nzdrfdaqyhmuktmukddheeyphwmkthynybxpyagcgcenrefa
+      base-url: https://api.siliconflow.cn
+      model: deepseek-ai/DeepSeek-V3
+      max-tokens: 4096
+      temperature: 0.7
+      icon: 🧠
+    # OpenRouter - 支持多种无审查模型（Dolphin等）
+    openrouter:
+      name: OpenRouter
+      api-key: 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
+      base-url: https://openrouter.ai/api/v1
+      model: cognitivecomputations/dolphin-mistral-24b-venice-edition:free
+      max-tokens: 8192
+      temperature: 0.8
+      icon: 🌊
+    # 阿里通义千问 - 新用户送 100万 tokens
+    qwen:
+      name: 通义千问
+      api-key: sk-e4b88c22bd7f4c679adb7d7f36ca701e
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      model: qwen-plus
+      max-tokens: 4096
+      temperature: 0.7
+      icon: 🌐
+    # 智谱 GLM - 新用户送免费额度
+    glm:
+      name: 智谱GLM
+      api-key: 1b30be349e324c23a86ddce63fd0281a.i3fdPaaZi8PuVSyu
+      base-url: https://open.bigmodel.cn/api/paas/v4
+      model: glm-4-flash
+      max-tokens: 4096
+      temperature: 0.7
+      icon: 💡
+    # Google Gemini - 免费额度
+    gemini:
+      name: Gemini
+      api-key: 
+      base-url: https://generativelanguage.googleapis.com
+      model: gemini-2.0-flash
+      max-tokens: 4096
+      temperature: 0.7
+      icon: ✨
+    # Ollama 本地模型 - 通过 ZeroTier 连接本地电脑
+    ollama:
+      name: Ollama 本地
+      api-key: ollama
+      base-url: http://10.40.147.6:11434
+      model: hermes3
+      max-tokens: 4096
+      temperature: 0.7
+      icon: 🏠
+  # 默认使用的模型
+  default-provider: qwen
+
+# Ollama 本地模型配置
+ollama:
+  base-url: http://localhost:11434
+  adult-model: dolphin-mistral       # 成人/情感场景
+  dnd-model: hermes3                 # D&D场景
+
+# Stable Diffusion WebUI 配置（地图生成）
+sd:
+  enabled: true
+  base-url: http://127.0.0.1:7860
+  model: YaguruMagiku-v3.1
+  width: 1200
+  height: 800
+  steps: 30
+  cfg-scale: 7.0
+  sampler: Euler a
+
+# 终端访问密钥（10MB密码文件的SHA-256哈希）
+terminal:
+  access-key-hash: b8e80fe44892186030622f129404cded41f978ebc03a761c6deab851d37a81c5
+
+logging:
+  charset:
+    console: GBK
+    file: UTF-8
+  level:
+    com.fengling: INFO
+    org.springframework.data.elasticsearch: WARN
