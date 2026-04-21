@@ -314,4 +314,11 @@ public class DndConditionService {
         private Integer level;
         private String description;
     }
+
+    /**
+     * 获取角色活跃状态（简化版本，需要sessionId）
+     */
+    public List<DndCondition> getActiveConditions(String sessionId, String characterId) {
+        return conditionRepository.findBySessionIdAndCharacterId(sessionId, characterId);
+    }
 }

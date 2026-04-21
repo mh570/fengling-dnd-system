@@ -1,0 +1,46 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.fengling:remote >-------------------------
+[INFO] Building fengling-remote 1.0.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:3.3.2:clean (default-clean) @ remote ---
+[INFO] Deleting C:\Users\mh570\Desktop\fengling\backend\target
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ remote ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 15 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.11.0:compile (default-compile) @ remote ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 148 source files with javac [debug release 17] to target\classes
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[59,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[69,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[78,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[85,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[91,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[97,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[110,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[122,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[128,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[146,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[152,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[158,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[162,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[170,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[184,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[188,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[192,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[210,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[214,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/CharacterRelation.java:[518,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/User.java:[39,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/AiModelRoute.java:[54,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[INFO] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/DndSyncService.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/DndSyncService.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.570 s
+[INFO] Finished at: 2026-04-19T13:18:52+08:00
+[INFO] ------------------------------------------------------------------------

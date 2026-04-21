@@ -17,13 +17,7 @@ const router = createRouter({
       children: [
         {
           path: '',
-          redirect: '/chat'
-        },
-        {
-          path: 'chat',
-          name: 'Chat',
-          component: () => import('@/views/ChatView.vue'),
-          meta: { requiresAuth: true, title: 'AI 对话' }
+          redirect: '/dnd'
         },
         {
           path: 'dnd',
@@ -48,6 +42,12 @@ const router = createRouter({
           name: 'DndTestPlan',
           component: () => import('@/views/DndTestPlanView.vue'),
           meta: { requiresAuth: true, title: 'DND 测试计划' }
+        },
+        {
+          path: 'dnd/data-manage',
+          name: 'DndDataManage',
+          component: () => import('@/views/DndDataManageView.vue'),
+          meta: { requiresAuth: true, title: 'DND 数据管理' }
         },
         {
           path: 'dashboard',
@@ -96,7 +96,25 @@ const router = createRouter({
           name: 'TextMenu',
           component: () => import('@/views/TextMenuView.vue'),
           meta: { requiresAuth: true, title: '文本菜单' }
-        }
+        },
+        {
+          path: 'design-sample',
+          name: 'DesignSample',
+          component: () => import('@/views/DesignSampleView.vue'),
+          meta: { requiresAuth: true, title: 'UI 设计样本' }
+        },
+        // {
+        //   path: 'emotional/characters',
+        //   name: 'EmotionalCharacters',
+        //   component: () => import('@/views/EmotionalCharactersView.vue'),
+        //   meta: { requiresAuth: true, title: '情感角色库' }
+        // },
+        // {
+        //   path: 'emotional/chat/:characterId',
+        //   name: 'EmotionalChat',
+        //   component: () => import('@/views/EmotionalChatView.vue'),
+        //   meta: { requiresAuth: true, title: '情感对话', isFullScreen: true }
+        // }
       ]
     },
     {

@@ -1,10 +1,12 @@
 package com.fengling.remote.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -18,6 +20,18 @@ public class SseSessionManager {
 
     // sessionId -> emitter 映射
     private final Map<String, SseEmitter> emitters = new ConcurrentHashMap<>();
+    
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    // 事件类型常量
+    public static final String EVENT_ATTRIBUTE_UPDATE = "ATTRIBUTE_UPDATE";
+    public static final String EVENT_COMBAT_UPDATE = "COMBAT_UPDATE";
+    public static final String EVENT_CONDITION_UPDATE = "CONDITION_UPDATE";
+    public static final String EVENT_GAME_TIME_UPDATE = "GAME_TIME_UPDATE";
+    public static final String EVENT_LOVER_PROPOSAL = "LOVER_PROPOSAL";
+    public static final String EVENT_PENDING_ACTION = "PENDING_ACTION";
+    public static final String EVENT_MESSAGE_UPDATE = "MESSAGE_UPDATE";
+    public static final String EVENT_DICE_RESULT = "DICE_RESULT";
 
     /**
      * 注册SSE连接
@@ -27,7 +41,6 @@ public class SseSessionManager {
         SseEmitter oldEmitter = emitters.remove(sessionId);
         if (oldEmitter != null) {
             try {
-                oldEmitter.send(SseEmitter.event().name("close"));
                 oldEmitter.complete();
             } catch (Exception e) {
                 // ignore
@@ -111,6 +124,113 @@ public class SseSessionManager {
             content = "【" + characterName + "】状态变化：" + condName;
         }
         return sendSystemNotification(sessionId, content);
+    }
+    
+    /**
+     * 发送结构化事件
+     * @param sessionId 会话ID
+     * @param eventType 事件类型
+     * @param data 事件数据
+     * @return 是否发送成功
+     */
+    public boolean sendEvent(String sessionId, String eventType, Map<String, Object> data) {
+        SseEmitter emitter = emitters.get(sessionId);
+        if (emitter == null) {
+            log.debug("会话无活跃SSE连接: sessionId={}", sessionId);
+            return false;
+        }
+        
+        try {
+            Map<String, Object> event = new HashMap<>();
+            event.put("type", eventType);
+            event.put("data", data);
+            
+            String jsonData = objectMapper.writeValueAsString(event);
+            emitter.send(SseEmitter.event().data(jsonData));
+            log.debug("SSE事件已发送: sessionId={}, type={}", sessionId, eventType);
+            return true;
+        } catch (IOException e) {
+            log.warn("发送SSE事件失败，将移除连接: sessionId={}, error={}", sessionId, e.getMessage());
+            emitters.remove(sessionId);
+            return false;
+        }
+    }
+    
+    /**
+     * 发送属性更新事件
+     */
+    public boolean sendAttributeUpdate(String sessionId, String characterId, Map<String, Object> attributes) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("characterId", characterId);
+        data.put("attributes", attributes);
+        return sendEvent(sessionId, EVENT_ATTRIBUTE_UPDATE, data);
+    }
+    
+    /**
+     * 发送战斗更新事件
+     */
+    public boolean sendCombatUpdate(String sessionId, Map<String, Object> combatData) {
+        return sendEvent(sessionId, EVENT_COMBAT_UPDATE, combatData);
+    }
+    
+    /**
+     * 发送恋人告白事件
+     */
+    public boolean sendLoverProposal(String sessionId, String npcId, String npcName, int impression, 
+                                     String method, String description) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("npcId", npcId);
+        data.put("npcName", npcName);
+        data.put("impression", impression);
+        data.put("method", method);
+        data.put("description", description);
+        return sendEvent(sessionId, EVENT_LOVER_PROPOSAL, data);
+    }
+    
+    /**
+     * 发送待处理操作事件
+     */
+    public boolean sendPendingAction(String sessionId, String actionType, String npcId, String npcName, String description) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("actionType", actionType);
+        data.put("npcId", npcId);
+        data.put("npcName", npcName);
+        data.put("description", description);
+        return sendEvent(sessionId, EVENT_PENDING_ACTION, data);
+    }
+    
+    /**
+     * 发送消息更新事件
+     */
+    public boolean sendMessageUpdate(String sessionId, String senderName, String senderType, 
+                                    String roleType, String content, Map<String, Object> gameTime) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("senderName", senderName);
+        data.put("senderType", senderType);
+        data.put("roleType", roleType);
+        data.put("content", content);
+        data.put("gameTime", gameTime);
+        return sendEvent(sessionId, EVENT_MESSAGE_UPDATE, data);
+    }
+    
+    /**
+     * 发送骰子结果事件
+     */
+    public boolean sendDiceResult(String sessionId, String type, int roll, int modifier, int total, boolean success) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("type", type);
+        data.put("roll", roll);
+        data.put("modifier", modifier);
+        data.put("total", total);
+        data.put("success", success);
+        return sendEvent(sessionId, EVENT_DICE_RESULT, data);
+    }
+    
+    /**
+     * 发送游戏时间更新事件
+     */
+    public boolean sendGameTimeUpdate(String sessionId, Map<String, Object> gameTimeData) {
+        return sendEvent(sessionId, EVENT_GAME_TIME_UPDATE, gameTimeData);
     }
 
     private String getConditionName(String type) {

@@ -17,6 +17,14 @@
         </div>
       </div>
       <div class="hall-actions">
+        <button class="hall-btn hall-btn-data" @click="$router.push('/dnd/data-manage')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>数据管理</span>
+        </button>
         <button class="hall-btn hall-btn-characters" @click="$router.push('/dnd/characters')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -126,11 +134,12 @@
           </div>
         </el-form-item>
         <el-form-item label="主角角色">
-          <el-select v-model="newSession.playerCharacterId" placeholder="选择你的角色（可选）" style="width:100%" clearable>
+          <el-select v-model="newSession.playerCharacterId" placeholder="选择你的角色" style="width:100%">
             <el-option v-for="c in playerChars" :key="c.characterId" :label="c.name + ' (' + c.characterClass + ' Lv.' + c.level + ')'" :value="c.characterId" />
           </el-select>
-          <div v-if="playerChars.length === 0" style="color:#9ca3af;font-size:12px;margin-top:4px">
-            暂无主角角色，可在冒险中创建
+          <div v-if="playerChars.length === 0" style="color:#f59e0b;font-size:12px;margin-top:4px">
+            请先在角色管理中创建至少一个主角角色
+            <a href="#" @click.prevent="$router.push('/dnd/characters')" style="color:#a78bfa;margin-left:4px">前往创建</a>
           </div>
         </el-form-item>
         <el-form-item label="世界观设定">
@@ -139,7 +148,7 @@
       </el-form>
       <template #footer>
         <el-button @click="sessionDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="createSession" :disabled="!newSession.title || !newSession.dmCharacterId">开始冒险</el-button>
+        <el-button type="primary" @click="createSession" :disabled="!newSession.title || !newSession.dmCharacterId || !newSession.playerCharacterId">开始冒险</el-button>
       </template>
     </el-dialog>
   </div>
@@ -162,8 +171,7 @@ interface DndSession {
 
 interface DndCharacter {
   characterId: string
-  characterType: string  // 后端返回的字段名
-  type: string
+  type: string  // 角色类型：DM/PLAYER/PARTNER
   name: string
   characterClass?: string
   level?: number
@@ -177,8 +185,8 @@ const characters = ref<DndCharacter[]>([])
 const sessionDialogVisible = ref(false)
 const newSession = ref({ title: '', dmCharacterId: '', playerCharacterId: '', worldSetting: '' })
 
-const dmCharacters = computed(() => characters.value.filter(c => c.characterType === 'DM'))
-const playerChars = computed(() => characters.value.filter(c => c.characterType === 'PLAYER' || c.characterType === 'PARTNER'))
+const dmCharacters = computed(() => characters.value.filter(c => c.roleType === 'DM' || c.characterType === 'DM'))
+const playerChars = computed(() => characters.value.filter(c => c.roleType === 'PLAYER' || c.roleType === 'PARTNER' || c.characterType === 'PLAYER' || c.characterType === 'PARTNER'))
 
 function statusLabel(status: string): string {
   const map: Record<string, string> = { ACTIVE: '进行中', PAUSED: '已暂停', ENDED: '已结束' }
@@ -191,6 +199,7 @@ function getDmName(dmCharacterId: string): string {
 }
 
 function enterAdventure(sessionId: string) {
+  console.log('Entering adventure with sessionId:', sessionId)
   router.push(`/dnd/adventure/${sessionId}`)
 }
 
@@ -208,7 +217,7 @@ async function loadSessions() {
 
 async function loadCharacters() {
   try {
-    const res = await request.get('/dnd/characters')
+    const res = await request.get('/ai-characters')
     if (res.data.code === 200) characters.value = res.data.data || []
   } catch (e) { console.warn('加载角色列表失败', e) }
 }
@@ -221,7 +230,32 @@ async function createSession() {
       sessionDialogVisible.value = false
       await loadSessions()
       const s = res.data.data
-      if (s?.sessionId) router.push(`/dnd/adventure/${s.sessionId}`)
+      if (s?.sessionId) {
+        console.log('===== createSession =====')
+        console.log('newSession:', newSession.value)
+        console.log('characters.value:', characters.value)
+        
+        // 获取选中的 DM 和主角完整对象，传递给冒险页面
+        const dmChar = characters.value.find(c => c.characterId === newSession.value.dmCharacterId)
+        const playerChar = characters.value.find(c => c.characterId === newSession.value.playerCharacterId)
+        
+        console.log('dmChar:', dmChar)
+        console.log('playerChar:', playerChar)
+        
+        const pendingData = {
+          title: newSession.value.title,
+          worldSetting: newSession.value.worldSetting,
+          dmCharacter: dmChar || null,
+          protagonist: playerChar || null
+        }
+        console.log('pendingData:', pendingData)
+        
+        // 使用 sessionStorage 传递数据（比 history.state 更可靠）
+        sessionStorage.setItem('pendingAdventure', JSON.stringify(pendingData))
+        console.log('sessionStorage已保存')
+        
+        router.push(`/dnd/adventure/${s.sessionId}`)
+      }
     }
   } catch (e: any) { ElMessage.error('创建失败: ' + (e.message || '未知错误')) }
 }
@@ -328,6 +362,16 @@ onMounted(async () => {
   background: rgba(167, 139, 250, 0.25);
   border-color: rgba(167, 139, 250, 0.5);
   color: #a78bfa;
+}
+.hall-btn-data {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #f59e0b;
+}
+.hall-btn-data:hover {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #f59e0b;
 }
 
 /* 内容 */

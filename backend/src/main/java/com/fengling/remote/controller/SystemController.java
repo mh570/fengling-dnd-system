@@ -3,7 +3,7 @@ package com.fengling.remote.controller;
 import com.fengling.remote.entity.ApiResponse;
 import com.fengling.remote.entity.CpuUsageRecord;
 import com.fengling.remote.entity.ProcessInfo;
-import com.fengling.remote.entity.SystemInfo;
+import com.fengling.remote.entity.AppSystemInfo;
 import com.fengling.remote.service.CpuHistoryService;
 import com.fengling.remote.service.SystemService;
 import lombok.RequiredArgsConstructor;
@@ -97,7 +97,7 @@ public class SystemController {
      * 获取系统资源信息
      */
     @GetMapping("/info")
-    public ApiResponse<SystemInfo> getSystemInfo() {
+    public ApiResponse<AppSystemInfo> getSystemInfo() {
         try {
             return ApiResponse.success(systemService.getSystemInfo());
         } catch (Exception e) {

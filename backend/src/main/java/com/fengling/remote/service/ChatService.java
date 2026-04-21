@@ -122,38 +122,15 @@ public class ChatService {
                 } else {
                     // 手动选择模式：仍然检测场景，实现对话中动态切换
                     if ("ollama".equals(providerId)) {
-                        // 用户选择"ollama本地"或"Ollama本地" → 根据场景动态选择子模型
-                        if (scene == SceneDetectorService.SceneType.ADULT
-                                || scene == SceneDetectorService.SceneType.EMOTIONAL) {
-                            usedProvider = "ollama-adult"; // dolphin-mistral
-                            log.info("场景切换: [{}] -> dolphin-mistral (原选择: ollama本地)", scene.getDescription());
-                        } else if (scene == SceneDetectorService.SceneType.DND) {
-                            usedProvider = "ollama-dnd"; // hermes3
-                            log.info("场景切换: [{}] -> hermes3 (原选择: ollama本地)", scene.getDescription());
-                        } else {
-                            // 普通对话：fallback 到通义千问（云端）
-                            usedProvider = "qwen";
-                            log.info("场景切换: [{}] -> 通义千问 (原选择: ollama本地)", scene.getDescription());
-                        }
+                        // 用户选择"ollama本地"或"Ollama本地" → 统一使用 qwen
+                        usedProvider = "qwen";
+                        log.info("场景切换: [{}] -> 通义千问 (原选择: ollama本地)", scene.getDescription());
                     } else if (providerId.startsWith("ollama-")) {
-                        // 选择了具体 Ollama 子模型，检查是否需要切换
-                        SceneDetectorService.SceneType currentScene =
-                                sceneDetectorService.detectScene(message);
-                        if (currentScene != scene) {
-                            log.info("场景变化: {} -> {}，切换模型", scene.getDescription(), currentScene.getDescription());
-                            scene = currentScene;
-                            sceneDesc = sceneDetectorService.getSceneDescription(currentScene);
-                            usedProvider = sceneDetectorService.getRecommendedProvider(currentScene);
-                        }
-                    } else {
-                        // 其他云端模型选择：如果检测到成人场景，强制切换到 dolphin-mistral
-                        if (scene == SceneDetectorService.SceneType.ADULT
-                                || scene == SceneDetectorService.SceneType.EMOTIONAL) {
-                            log.info("成人场景检测到，强制切换: {} -> dolphin-mistral", providerId);
-                            usedProvider = "ollama-adult";
-                            sceneDesc = sceneDetectorService.getSceneDescription(scene);
-                        }
+                        // 选择了具体 Ollama 子模型，统一切换到 qwen
+                        usedProvider = "qwen";
+                        log.info("Ollama模型选择，统一切换为: qwen");
                     }
+                    // 其他云端模型选择保持原样，不再强制切换
                 }
 
                 // 执行调用
@@ -191,18 +168,27 @@ public class ChatService {
                 indexToElasticsearch(conversationId, username, "user", message);
                 indexToElasticsearch(conversationId, username, "assistant", fullResponse);
 
-                emitter.send(SseEmitter.event().data("[DONE]"));
-                emitter.complete();
+                // 安全发送完成信号
+                try {
+                    emitter.send(SseEmitter.event().data("[DONE]"));
+                    emitter.complete();
+                } catch (IllegalStateException e) {
+                    log.debug("SSE emitter 已完成");
+                }
             } catch (IOException | InterruptedException e) {
-                emitter.completeWithError(e);
+                try {
+                    emitter.completeWithError(e);
+                } catch (IllegalStateException ex) {
+                    log.debug("SSE emitter 已完成");
+                }
             } catch (Exception e) {
                 log.error("聊天处理异常", e);
                 try {
                     emitter.send(SseEmitter.event().data("{\"content\":\"抱歉，处理消息时出现错误: " + e.getMessage() + "\"}"));
                     emitter.send(SseEmitter.event().data("[DONE]"));
                     emitter.complete();
-                } catch (IOException ex) {
-                    emitter.completeWithError(ex);
+                } catch (IOException | IllegalStateException ex) {
+                    log.debug("SSE 发送失败或已完成: {}", ex.getMessage());
                 }
             }
         });
@@ -215,12 +201,16 @@ public class ChatService {
      */
     private String callOllamaStream(String providerId, List<Map<String, String>> context, SseEmitter emitter) throws IOException {
         String model;
+        String sceneType;
         if ("ollama-adult".equals(providerId)) {
             model = ollamaService.getAdultModel();
+            sceneType = "adult";
         } else if ("ollama-dnd".equals(providerId)) {
             model = ollamaService.getDndModel();
+            sceneType = "dnd";
         } else {
             model = ollamaService.getAdultModel();
+            sceneType = "emotional";
         }
 
         // 检查 Ollama 是否可用
@@ -229,7 +219,7 @@ public class ChatService {
             return null;
         }
 
-        return ollamaService.generateStream(model, context, emitter);
+        return ollamaService.generateStream(model, context, emitter, sceneType);
     }
 
     /**
@@ -464,7 +454,9 @@ public class ChatService {
                     .username(username)
                     .createdAt(LocalDateTime.now())
                     .build();
-            searchRepository.save(doc);
+            if (searchRepository != null) {
+                searchRepository.save(doc);
+            }
         } catch (Exception e) {
             log.warn("索引到 Elasticsearch 失败（不影响主流程）: {}", e.getMessage());
         }
@@ -473,6 +465,10 @@ public class ChatService {
     // ==================== 公共查询方法 ====================
 
     public List<ChatMessageDocument> searchMessages(String keyword, String username) {
+        if (searchRepository == null) {
+            log.warn("Elasticsearch 未启用，无法搜索");
+            return List.of();
+        }
         try {
             return searchRepository.findByContentAndUsername(keyword, username);
         } catch (Exception e) {

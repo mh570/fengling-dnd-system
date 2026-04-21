@@ -12,6 +12,10 @@ public interface DndMessageRepository extends JpaRepository<DndMessage, Long> {
 
     List<DndMessage> findBySessionIdOrderByCreatedAtAsc(String sessionId);
 
+    List<DndMessage> findTop30BySessionIdOrderByCreatedAtDesc(String sessionId);
+
+    List<DndMessage> findTop30BySessionIdOrderByCreatedAtAsc(String sessionId);
+
     long countBySessionId(String sessionId);
 
     @Modifying

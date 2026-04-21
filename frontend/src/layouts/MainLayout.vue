@@ -38,10 +38,10 @@
       </template>
       <nav class="mobile-nav">
         <!-- AI 对话 -->
-        <router-link to="/chat" class="mobile-nav-item" @click="mobileMenuOpen = false">
-          <el-icon><ChatDotRound /></el-icon>
-          <span>AI 对话</span>
-        </router-link>
+        <!-- <router-link to="/emotional/characters" class="mobile-nav-item" @click="mobileMenuOpen = false">
+          <el-icon><User /></el-icon>
+          <span>情感角色</span>
+        </router-link> -->
         
         <!-- DND 跑团 -->
         <div class="mobile-nav-group">
@@ -124,17 +124,17 @@
         class="sidebar-menu"
         background-color="transparent"
       >
-        <!-- AI 对话（含子菜单） -->
-        <el-sub-menu index="chat-group">
+        <!-- AI 对话（含子菜单）-->
+        <!-- <el-sub-menu index="chat-group">
           <template #title>
             <el-icon><ChatDotRound /></el-icon>
             <span>AI 对话</span>
           </template>
-          <el-menu-item index="/chat">
-            <el-icon><ChatRound /></el-icon>
-            <template #title>智能对话</template>
+          <el-menu-item index="/emotional/characters">
+            <el-icon><User /></el-icon>
+            <template #title>情感角色</template>
           </el-menu-item>
-        </el-sub-menu>
+        </el-sub-menu> -->
         <!-- DND 跑团（含子菜单） -->
         <el-sub-menu index="dnd-group">
           <template #title>
@@ -202,6 +202,12 @@
         <el-menu-item index="/textmenu">
           <el-icon><Tickets /></el-icon>
           <template #title>文本菜单</template>
+        </el-menu-item>
+
+        <!-- UI 设计样本 -->
+        <el-menu-item index="/design-sample">
+          <el-icon><MagicStick /></el-icon>
+          <template #title>UI 设计样本</template>
         </el-menu-item>
       </el-menu>
 
@@ -278,8 +284,8 @@ const cmdMenuOpen = ref(true)
 const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
 const activeMenu = computed(() => route.path)
-const fullScreenRoutes = ['/chat', '/terminal', '/dnd', '/dnd/test-plan']
-const isFullScreen = computed(() => fullScreenRoutes.includes(route.path) || route.path.startsWith('/dnd/'))
+const fullScreenRoutes = ['/terminal', '/dnd', '/dnd/test-plan']
+const isFullScreen = computed(() => fullScreenRoutes.includes(route.path) || route.path.startsWith('/dnd/') || route.path.startsWith('/emotional/chat'))
 const currentTitle = computed(() => {
   const meta = route.meta as any
   return meta?.title || '凤铃远程管理'
@@ -345,7 +351,7 @@ async function handleLogout() {
   flex-direction: column;
 }
 
-/* 侧边栏折叠按钮 */
+/* 侧边栏折叠按钮 - 固定在顶部 */
 .sidebar-toggle {
   position: relative;
   z-index: 100;
@@ -354,8 +360,7 @@ async function handleLogout() {
 
 .sidebar-toggle button {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 16px;
   left: 0;
   width: 20px;
   height: 48px;

@@ -14,9 +14,9 @@ spring:
 
   # MySQL 数据源配置
   datasource:
-    url: jdbc:mysql://localhost:3306/fengling?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: password
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/fengling?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:password}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 10
@@ -28,7 +28,7 @@ spring:
   # JPA 配置
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     show-sql: false
     properties:
       hibernate:
@@ -48,21 +48,28 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 2
+    # Elasticsearch 配置（禁用自动配置）
+    elasticsearch:
+      repositories:
+        enabled: false
 
-  # Elasticsearch 配置（可选，暂时禁用自动配置）
-  elasticsearch:
-    uris: http://localhost:9200
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration
+
 
 # JWT 配置
 jwt:
-  secret: FengLingRemoteManagement2026SecretKey@#$%^&*()SuperLongSecretKey
+  secret: ${JWT_SECRET:FenglingRemoteManagement2025SecretKeyAtLeast32Chars}
   expiration: 604800000
   header: Authorization
   prefix: "Bearer "
+
+# 阿里云 OSS 配置（可选，用于文件上传）
+aliyun:
+  oss:
+    endpoint: ${ALIYUN_OSS_ENDPOINT:}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+    bucket-name: ${ALIYUN_OSS_BUCKET_NAME:}
+    dir: avatar/
 
 # 登录安全配置
 security:
@@ -72,8 +79,8 @@ security:
 
 # 管理员账号配置（首次启动写入数据库，之后从数据库读取）
 admin:
-  username: admin
-  password: admin123
+  username: ${ADMIN_USERNAME:admin}
+  password: ${ADMIN_PASSWORD:}
 
 # AI 大模型配置（多模型支持）
 ai:
@@ -140,16 +147,35 @@ ai:
       max-tokens: 4096
       temperature: 0.7
       icon: 🏠
+    # Ollama 成人模型（用于情感/恋人场景）
+    ollama-adult:
+      name: Ollama 成人
+      api-key: ollama
+      base-url: http://10.40.147.6:11434
+      model: qwen2.5-1.5b-fp16
+      max-tokens: 4096
+      temperature: 0.8
+      icon: 💕
   # 默认使用的模型
   default-provider: qwen
+  # 场景路由配置：场景 → 模型provider 映射
+  # 可覆盖默认的硬编码映射
+  scene-routing:
+    EMOTIONAL: qwen           # 普通情感 → 通义千问
+    ROMANCE: qwen             # 亲密/恋人场景 → 通义千问
+    ADULT: qwen               # 成人场景 → 通义千问
+    DND: qwen                 # D&D跑团 → 通义千问
+    DM: qwen                  # DM主持 → 通义千问
+    NORMAL: qwen              # 普通对话 → 通义千问
+    DEFAULT: qwen             # 默认 → 通义千问
 
-# Ollama 本地模型配置
+# Ollama 本地模型配置（通过 ZeroTier 连接本地电脑）
 ollama:
-  base-url: http://localhost:11434
-  adult-model: dolphin-mistral       # 成人/情感场景
-  dnd-model: hermes3                 # D&D场景
+  base-url: http://10.40.147.6:11434
+  # 注意：场景路由已迁移到 ai.scene-routing 配置
+  # adult-model 和 dnd-model 配置已废弃
 
-# Stable Diffusion WebUI 配置（地图生成）
+# Stable Diffusion WebUI
 sd:
   enabled: true
   base-url: http://127.0.0.1:7860
@@ -160,9 +186,9 @@ sd:
   cfg-scale: 7.0
   sampler: Euler a
 
-# 终端访问密钥（10MB密码文件的SHA-256哈希）
-terminal:
-  access-key-hash: b8e80fe44892186030622f129404cded41f978ebc03a761c6deab851d37a81c5
+
+
+
 
 logging:
   charset:
@@ -171,3 +197,15 @@ logging:
   level:
     com.fengling: INFO
     org.springframework.data.elasticsearch: WARN
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  global-config:
+    # 关闭MP3.0自带的banner
+    banner: false
+    db-config:
+      #主键类型  0:"数据库ID自增",1:"该类型为未设置主键类型", 2:"用户输入ID",3:"全局唯一ID (数字类型唯一ID)", 4:"全局唯一ID UUID",5:"字符串全局唯一ID (idWorker 的字符串表示)";
+      id-type: auto
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

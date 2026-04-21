@@ -5,8 +5,8 @@ cd /d C:\Users\mh570\Desktop\fengling\backend
 echo Using Java:
 java -version
 echo.
-echo Building:
-mvn clean package -DskipTests
+echo Compiling:
+mvn compile -DskipTests
 echo.
 echo Build done. Checking target:
 dir target\classes\com\fengling\remote\entity 2>nul || echo Classes directory empty

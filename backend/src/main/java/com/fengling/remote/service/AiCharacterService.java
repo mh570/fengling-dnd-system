@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -59,6 +60,8 @@ public class AiCharacterService {
         character.setCreatedAt(LocalDateTime.now());
         character.setUpdatedAt(LocalDateTime.now());
         character.setIsActive(true);
+        // 自动计算战斗属性
+        autoCalculateCombatStats(character);
         return aiCharacterRepository.save(character);
     }
 
@@ -73,35 +76,42 @@ public class AiCharacterService {
             throw new RuntimeException("预设角色只能由管理员修改");
         }
 
-        // 更新字段
-        if (updates.getName() != null) existing.setName(updates.getName());
-        if (updates.getAvatar() != null) existing.setAvatar(updates.getAvatar());
-        if (updates.getRace() != null) existing.setRace(updates.getRace());
-        if (updates.getCharacterClass() != null) existing.setCharacterClass(updates.getCharacterClass());
-        if (updates.getLevel() != null) existing.setLevel(updates.getLevel());
-        if (updates.getAlignment() != null) existing.setAlignment(updates.getAlignment());
-        if (updates.getStrength() != null) existing.setStrength(updates.getStrength());
-        if (updates.getDexterity() != null) existing.setDexterity(updates.getDexterity());
-        if (updates.getConstitution() != null) existing.setConstitution(updates.getConstitution());
-        if (updates.getIntelligence() != null) existing.setIntelligence(updates.getIntelligence());
-        if (updates.getWisdom() != null) existing.setWisdom(updates.getWisdom());
-        if (updates.getCharisma() != null) existing.setCharisma(updates.getCharisma());
-        if (updates.getMaxHp() != null) existing.setMaxHp(updates.getMaxHp());
-        if (updates.getArmorClass() != null) existing.setArmorClass(updates.getArmorClass());
-        if (updates.getSpeed() != null) existing.setSpeed(updates.getSpeed());
-        if (updates.getPersonality() != null) existing.setPersonality(updates.getPersonality());
-        if (updates.getBackstory() != null) existing.setBackstory(updates.getBackstory());
-        if (updates.getDescription() != null) existing.setDescription(updates.getDescription());
-        if (updates.getCharacterType() != null) existing.setCharacterType(updates.getCharacterType());
-        if (updates.getCategory() != null) existing.setCategory(updates.getCategory());
-        if (updates.getAbilities() != null) existing.setAbilities(updates.getAbilities());
-        if (updates.getSystemPrompt() != null) existing.setSystemPrompt(updates.getSystemPrompt());
-        if (updates.getEquipment() != null) existing.setEquipment(updates.getEquipment());
-        if (updates.getKnownSpells() != null) existing.setKnownSpells(updates.getKnownSpells());
-        if (updates.getSkills() != null) existing.setSkills(updates.getSkills());
+        // 使用反射拷贝所有非null字段（覆盖全部134列）
+        copyNonNullProperties(updates, existing);
 
         existing.setUpdatedAt(LocalDateTime.now());
+        // 自动计算战斗属性（仅当值为0/null时）
+        autoCalculateCombatStats(existing);
         return aiCharacterRepository.save(existing);
+    }
+
+    /**
+     * 自动计算战斗属性
+     * 先攻 = floor((敏捷 - 10) / 2)
+     * 被动感知 = 10 + floor((感知 - 10) / 2)
+     * 护甲等级（未设置时）= 10 + floor((敏捷 - 10) / 2) + 装备加成
+     */
+    private void autoCalculateCombatStats(AiCharacter c) {
+        int dex = c.getDexterity() != null ? c.getDexterity() : 10;
+        int wis = c.getWisdom() != null ? c.getWisdom() : 10;
+        int dexMod = (dex - 10) / 2;
+        int wisMod = (wis - 10) / 2;
+
+        // 先攻：仅当未设置时自动计算
+        if (c.getInitiativeBonus() == null || c.getInitiativeBonus() == 0) {
+            c.setInitiativeBonus(dexMod);
+        }
+
+        // 被动感知：仅当未设置时自动计算
+        if (c.getPassivePerception() == null || c.getPassivePerception() == 0) {
+            c.setPassivePerception(10 + wisMod);
+        }
+
+        // 护甲等级：仅当未设置或为默认值10时自动计算
+        if (c.getArmorClass() == null || c.getArmorClass() == 10) {
+            int equipBonus = c.getEquipAcBonus() != null ? c.getEquipAcBonus() : 0;
+            c.setArmorClass(10 + dexMod + equipBonus);
+        }
     }
 
     // 删除角色（软删除）
@@ -194,12 +204,17 @@ public class AiCharacterService {
         AiCharacter aiChar = aiCharacterRepository.findById(characterId)
                 .orElseThrow(() -> new RuntimeException("AI角色不存在: " + characterId));
 
+        // 1.5 DM角色不能被召唤（DM是主持人，不参与冒险）
+        if ("DM".equals(aiChar.getCharacterType())) {
+            throw new RuntimeException("DM角色不能被召唤到冒险中，DM是冒险的主持者");
+        }
+
         // 2. 生成召唤提示词
         String systemPrompt = generateSummonPrompt(aiChar, summonScene);
 
-        // 3. 创建DND角色
+        // 3. 创建DND角色（保留原始角色类型，便于后续业务逻辑判断）
         DndCharacter dndChar = DndCharacter.builder()
-                .type("NPC")
+                .type(aiChar.getCharacterType() != null ? aiChar.getCharacterType() : "NPC")
                 .name(aiChar.getName())
                 .avatar(aiChar.getAvatar())
                 .systemPrompt(systemPrompt)
@@ -216,7 +231,7 @@ public class AiCharacterService {
                 .maxHp(aiChar.getMaxHp() != null ? aiChar.getMaxHp() : 10)
                 .currentHp(aiChar.getMaxHp() != null ? aiChar.getMaxHp() : 10)
                 .armorClass(aiChar.getArmorClass() != null ? aiChar.getArmorClass() : 10)
-                .speed(aiChar.getSpeed() != null ? parseSpeed(aiChar.getSpeed()) : 30)
+                .speed(aiChar.getSpeed() != null ? aiChar.getSpeed() : "30")
                 .backpack("[]")
                 .skills(aiChar.getAbilities())
                 .knownSpells(aiChar.getKnownSpells())
@@ -424,11 +439,32 @@ public class AiCharacterService {
             if (aiChar.getMaxHp() != null) dndChar.setMaxHp(aiChar.getMaxHp());
             if (aiChar.getArmorClass() != null) dndChar.setArmorClass(aiChar.getArmorClass());
             if (aiChar.getSpeed() != null) {
-                String speedStr = aiChar.getSpeed().replaceAll("[^0-9]", "");
-                if (!speedStr.isEmpty()) dndChar.setSpeed(Integer.parseInt(speedStr));
+                dndChar.setSpeed(aiChar.getSpeed());
             }
             // 头像
             if (aiChar.getAvatar() != null) dndChar.setAvatar(aiChar.getAvatar());
+            
+            // ========== 同步高级属性 ==========
+            // 核心属性
+            if (aiChar.getPurity() != null) dndChar.setPurity(aiChar.getPurity());
+            if (aiChar.getWillpower() != null) dndChar.setWillpower(aiChar.getWillpower());
+            if (aiChar.getSexualAwareness() != null) dndChar.setAwareness(aiChar.getSexualAwareness());
+            if (aiChar.getLewdness() != null) dndChar.setLewdness(aiChar.getLewdness());
+            if (aiChar.getExhibitionism() != null) dndChar.setExhibitionism(aiChar.getExhibitionism());
+            if (aiChar.getXenophilia() != null) dndChar.setXenophilia(aiChar.getXenophilia());
+            
+            // 感知度
+            if (aiChar.getMouthSensitivity() != null) dndChar.setMouthSensitivity(aiChar.getMouthSensitivity());
+            if (aiChar.getChestSensitivity() != null) dndChar.setChestSensitivity(aiChar.getChestSensitivity());
+            if (aiChar.getAnalSensitivity() != null) dndChar.setAnalSensitivity(aiChar.getAnalSensitivity());
+            if (aiChar.getGenitalSensitivity() != null) dndChar.setGenitalSensitivity(aiChar.getGenitalSensitivity());
+            
+            // 体液属性
+            if (aiChar.getSemenCapacity() != null) dndChar.setSemenCapacity(aiChar.getSemenCapacity());
+            if (aiChar.getMilkCapacity() != null) dndChar.setMilkCapacity(aiChar.getMilkCapacity());
+            if (aiChar.getIsLactating() != null) dndChar.setIsLactating(aiChar.getIsLactating());
+            if (aiChar.getVaginalWetness() != null) dndChar.setVaginalWetness(aiChar.getVaginalWetness());
+            if (aiChar.getAnalWetness() != null) dndChar.setAnalWetness(aiChar.getAnalWetness());
 
             dndCharacterRepository.save(dndChar);
             syncedCount++;
@@ -441,5 +477,30 @@ public class AiCharacterService {
                 "syncedCount", syncedCount,
                 "syncedCharacters", syncedNames
         );
+    }
+
+    /**
+     * 反射拷贝非null字段，避免遗漏新增字段
+     */
+    private void copyNonNullProperties(AiCharacter source, AiCharacter target) {
+        try {
+            for (Field field : AiCharacter.class.getDeclaredFields()) {
+                // 跳过 id 和审计字段
+                String name = field.getName();
+                if ("characterId".equals(name) || "createdAt".equals(name)
+                        || "updatedAt".equals(name) || "createdBy".equals(name)
+                        || "source".equals(name) || "isActive".equals(name)) {
+                    continue;
+                }
+                field.setAccessible(true);
+                Object value = field.get(source);
+                if (value != null) {
+                    field.set(target, value);
+                }
+            }
+        } catch (IllegalAccessException e) {
+            log.error("反射拷贝字段失败", e);
+            throw new RuntimeException("更新角色失败: " + e.getMessage());
+        }
     }
 }

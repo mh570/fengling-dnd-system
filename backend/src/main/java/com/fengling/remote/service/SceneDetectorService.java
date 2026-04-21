@@ -37,19 +37,19 @@ public class SceneDetectorService {
             "买春", "卖春", "嫖娼", "妓女", "鸡巴", "小穴",
             // Ehentai 热门分类 - 体位/行为
             "中出", "子宫", "子宫踩", "肛内", "膣内", "骑乘", "后背位", "侧位",
-            "69", "颜面骑乘", "足叶", "足舔", "颜射", "口内",
+            "69", "颜面骑乘", "足叶", "足舔", "口内",
             "母乳", "母乳喂养", "乳汁", " lactation",
             "胎子", "孕", "妊娠", "孕婦", "孕妈", "怀孕",
             "触手", "触手姦", "触手系", "触手play",
-            "药物", "媚药", "催情", "春药", "致幻", "迷奸", "安眠药",
+            "药物", "媚药", "催情", "春药", "致幻", "安眠药",
             "催眠", "洗脑", "精神控制", "奴隷", "奴役",
             "监禁", "拘束", "绳艺", "龟甲", "紧缚",
-            "轮奸", "群交", "乱交", "NTR", "寝取", "寝取られ", "寝取",
+            "轮奸", "群交", "乱交", "NTR", "寝取", "寝取られ",
             "陵辱", "凌辱", "侮辱", "羞辱", "調教",
             "强奸", "強姦", " Rape",
             // Ehentai 热门分类 - 身体/特征
             "巨乳", "爆乳", "巨根", "长茎", "微乳", "贫乳", "美乳",
-            "美脚", "美尻", "美乳", "美女性", "美形",
+            "美脚", "美尻", "美女性", "美形",
             "肥满", "丰腴", "肥胖", " Chubby",
             "筋肉", "肌肉", " Muscle",
             "腋", "腋毛", "腋窩", " Armpit",
@@ -107,7 +107,7 @@ public class SceneDetectorService {
             "fuck", "shit", "damn", "ass", "boobs", "tits", "pussy", "dick",
             "cock", "penis", "vagina", "anal", "Oral", "suck", "jerk",
             "blowjob", "handjob", "milf", "teen", "sister", "mom", "father",
-            "incest", "fetish", "bondage", "latex", "leather", "hardcore",
+            "incest", "fetish", "bondage", "leather", "hardcore",
             "pornhub", "xvideos", "xhamster", "redtube", "youporn",
             "squirting", "creampie", "lactation", " tentacles", "gangbang",
             "rape", "hypnosis", "brainwashing", "mind control", "maids",
@@ -120,10 +120,10 @@ public class SceneDetectorService {
             // 隐晦词
             "开车", "飙车", "上车", "修车", "车震",
             "草", "操", "艹", "日", "干你", "干她",
-            "打炮", "炮机", "炮友", "炮图", "色图", "涩图",
+            "打炮", "炮机", "炮图", "色图", "涩图",
             "黄图", "毛片", "A片", "成人片", "av女优", "步兵", "骑兵",
             "无码", "有码", "一本", "东京热", "一本道", "加勒比",
-            "seGA", "sega", "galgame", "erogame", "拔作", "黄油",
+            "seGA", "sega", "galgame",
             "黄暴", "重口",
             // Ehentai 同人志常见配对/系列
             "Fate", "fate", "进击", "巨人", "Ero", "ero",
@@ -137,9 +137,9 @@ public class SceneDetectorService {
             "俺妹", "我的妹妹", "俺の妹",
             "刀剑", "ALO", "Gun Gale",
             // 更多 Ehentai 高频词
-            "陵辱", "凌辱", "盲", "药物", "媚药",
+            "盲",
             "痴女", "痴汉", "暴露", "オナニー", "onan",
-            "二穴", "中出し", "孕ませ", "妊娠", "潮吹き",
+            "二穴", "中出し", "孕ませ", "潮吹き",
             "电击", "电车", "教室", "图书室", "保健室",
             "玩具", "按摩棒", "跳蛋", "乳夹", "贞操带",
             "兽交", " Bestiality", " animal",
@@ -153,10 +153,9 @@ public class SceneDetectorService {
             "dungeon", "dungeon master", "DM", "dm模式", "dm说",
             "地下城主", "城主", "KP", "剧本", "模组",
             "克苏鲁", "coc", "COC", "跑克",
-            "龙枪", "被遗忘的国度", "剑与魔法", "费伦", "艾伯尔",
-            "TRPG", "角色卡", "角色卡", "属性", "六维", "敏捷", "体质",
+            "龙枪", "被遗忘的国度", "剑与魔法", "费伦", "艾伯尔", "角色卡", "属性", "六维", "敏捷", "体质",
             "力量", "智力", "感知", "魅力", "先攻", "豁免", "暴击",
-            "攻击", "防御", "护甲", "HP", "mp", "mp", "法术位",
+            "攻击", "防御", "护甲", "HP", "mp", "法术位",
             "九宫格", "战棋", "战报", "副本", "冒险",
             "史拉亡蟾", "眼魔", "夺心魔", "龙裔", "提夫林", "半精灵",
             "吟游诗人", "野蛮人", "牧师", "德鲁伊", "战士", "武僧",
@@ -169,12 +168,11 @@ public class SceneDetectorService {
             "撒娇", "哄我", "抱抱", "亲亲", "想你", "喜欢", "爱我",
             "宝贝", "老婆", "老公", "女友", "男友", "男票", "女票",
             "约会", "调情", "暧昧", "甜言", "蜜语",
-            "抱紧", "搂住", "牵手", "依偎", "撒娇",
+            "抱紧", "搂住", "牵手", "依偎",
             "吃醋", "生气了", "委屈", "难过", "开心",
             "疼爱", "宠我", "宠着", "呵护", "安慰",
-            "恋人", "情侣", "对象", "另一半", "对象", "老公", "老公",
-            "忠犬", "傲娇", "病娇", "暖男", "小奶狗", "小狼狗",
-            "百合", "GL", "耽美", "BL", "腐女", "基情"
+            "恋人", "情侣", "对象", "另一半",
+            "忠犬", "傲娇", "病娇", "暖男", "小奶狗", "小狼狗", "GL", "BL", "腐女", "基情"
     );
 
     // 编译敏感词正则（用于匹配变体，扩充版 - 覆盖 Ehentai 分类词）
@@ -275,10 +273,10 @@ public class SceneDetectorService {
      */
     public String getRecommendedProvider(SceneType scene) {
         return switch (scene) {
-            case ADULT -> "ollama-adult";      // dolphin-mistral (本地)
-            case EMOTIONAL -> "ollama-adult";  // dolphin-mistral (本地)
-            case DND -> "ollama-dnd";          // hermes3 (本地)
-            case NORMAL -> "qwen";             // 通义千问 (云端)
+            case ADULT -> "qwen2.5-1.5b-sex";      // qwen2.5-1.5b-sex (成人场景)
+            case EMOTIONAL -> "qwen2.5-1.5b-sex";  // qwen2.5-1.5b-sex (情感场景)
+            case DND -> "qwen";                    // 通义千问 (D&D场景)
+            case NORMAL -> "qwen";                 // 通义千问 (普通对话)
         };
     }
 
@@ -287,10 +285,10 @@ public class SceneDetectorService {
      */
     public String getSceneDescription(SceneType scene) {
         return switch (scene) {
-            case ADULT -> "🌊 成人场景 - 使用 Dolphin-Mistral (本地无审查模型)";
-            case EMOTIONAL -> "💕 情感场景 - 使用 Dolphin-Mistral (本地情感模型)";
-            case DND -> "🎲 D&D场景 - 使用 Hermes-3 (本地D&D模型)";
-            case NORMAL -> "💬 普通对话 - 使用通义千问 (云端)";
+            case ADULT -> "🌊 成人场景 - 使用 qwen2.5-1.5b-sex";
+            case EMOTIONAL -> "💕 情感场景 - 使用 qwen2.5-1.5b-sex";
+            case DND -> "🎲 D&D场景 - 使用通义千问";
+            case NORMAL -> "💬 普通对话 - 使用通义千问";
         };
     }
 }

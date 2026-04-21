@@ -34,6 +34,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/music/**").permitAll()
+                .requestMatchers("/api/chat/**").permitAll()
+                .requestMatchers("/api/emotional/**").permitAll()
+                .requestMatchers("/api/dnd/**").permitAll()
+                .requestMatchers("/api/ai-characters/**").permitAll()
+                .requestMatchers("/api/scene-model-config/**").permitAll()
                 .requestMatchers("/api/system/processes/stream").permitAll()
                 .requestMatchers("/api/logs/stream").permitAll()
                 .requestMatchers("/api/dnd-rules/**").permitAll()

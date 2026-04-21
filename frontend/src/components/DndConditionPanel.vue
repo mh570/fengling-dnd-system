@@ -1,6 +1,7 @@
 <template>
-  <div class="condition-panel" :class="{ 'is-open': isOpen }">
-    <div class="condition-header" @click="togglePanel">
+  <div class="condition-panel" :class="{ 'is-open': isOpen, 'compact-mode': compact }">
+    <!-- 非紧凑模式显示标题栏 -->
+    <div v-if="!compact" class="condition-header" @click="togglePanel">
       <div class="header-left">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -15,7 +16,7 @@
       </svg>
     </div>
 
-    <div class="condition-content" v-show="isOpen">
+    <div class="condition-content" v-show="compact || isOpen">
       <!-- 角色选择 -->
       <div class="character-select">
         <select v-model="selectedCharacterId" @change="loadConditions">
@@ -166,9 +167,10 @@ interface Effects {
 const props = defineProps<{
   sessionId: string
   characters: DndCharacter[]
+  compact?: boolean
 }>()
 
-const isOpen = ref(false)
+const isOpen = ref(props.compact || false)
 const selectedCharacterId = ref('')
 const conditions = ref<Condition[]>([])
 const effects = ref<Effects>({})
@@ -649,5 +651,16 @@ watch(() => props.characters, (chars) => {
 .condition-btn.special:hover {
   border-color: #fdcb6e;
   background: rgba(253, 203, 110, 0.15);
+}
+
+/* 紧凑模式样式 */
+.condition-panel.compact-mode {
+  border: none;
+  background: transparent;
+}
+
+.condition-panel.compact-mode .condition-content {
+  border-top: none;
+  padding: 0;
 }
 </style>

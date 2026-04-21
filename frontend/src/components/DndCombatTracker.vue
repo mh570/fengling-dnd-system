@@ -1,7 +1,7 @@
 <template>
-  <div class="combat-tracker" :class="{ 'is-open': isOpen, 'is-active': combat?.status === 'ACTIVE' }">
-    <!-- 战斗头部 -->
-    <div class="combat-header" @click="togglePanel">
+  <div class="combat-tracker" :class="{ 'is-open': isOpen, 'is-active': combat?.status === 'ACTIVE', 'compact-mode': compact }">
+    <!-- 非紧凑模式显示战斗头部 -->
+    <div v-if="!compact" class="combat-header" @click="togglePanel">
       <div class="header-left">
         <div class="combat-icon" :class="{ 'active': combat?.status === 'ACTIVE' }">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -27,7 +27,7 @@
     </div>
 
     <!-- 战斗内容 -->
-    <div class="combat-content" v-show="isOpen">
+    <div class="combat-content" v-show="compact || isOpen">
       <!-- 无战斗时显示开始按钮 -->
       <div v-if="!combat" class="no-combat">
         <button class="start-btn" @click="showStartDialog = true">
@@ -272,11 +272,12 @@ interface DndCharacter {
 const props = defineProps<{
   sessionId: string
   characters: DndCharacter[]
+  compact?: boolean
 }>()
 
 const emit = defineEmits(['combat-change', 'turn-change'])
 
-const isOpen = ref(true)
+const isOpen = ref(props.compact ? true : true)
 const combat = ref<Combat | null>(null)
 const initiativeOrder = ref<InitiativeEntry[]>([])
 const combatStats = ref<any>({})
@@ -988,5 +989,16 @@ watch(() => props.sessionId, () => {
 .dialog-btn.confirm:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* 紧凑模式样式 */
+.combat-tracker.compact-mode {
+  border: none;
+  background: transparent;
+}
+
+.combat-tracker.compact-mode .combat-content {
+  border-top: none;
+  padding: 0;
 }
 </style>

@@ -10,8 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -27,6 +30,171 @@ public class DndItemService {
     private final DndCharacterRepository characterRepository;
     private final DndSyncService syncService;
     private final ObjectMapper objectMapper;
+
+    // ==================== 装备效果解析 ====================
+
+    /** 效果解析正则：匹配 "+N XXX" 或 "XXX+N" 格式 */
+    private static final Pattern EFFECT_PATTERN = Pattern.compile(
+        "[+＋](\\d+)\\s*(法术攻击|AC|护甲|豁免|力量|敏捷|体质|智力|感知|魅力|全属性|技能|攻击|伤害|先攻|生命|生命值|HP)|" +
+        "(法术攻击|AC|护甲|豁免|力量|敏捷|体质|智力|感知|魅力|全属性)[+＋](\\d+)",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    /**
+     * 重新计算角色的装备效果加成（从已装备物品的描述中解析）
+     * 在装备/卸下物品后自动调用
+     */
+    private void recalculateEquipEffects(String characterId) {
+        characterRepository.findByCharacterId(characterId).ifPresent(c -> {
+            List<DndCharacterItem> equipped = characterItemRepository.findByCharacterIdAndEquipped(characterId, true);
+
+            int totalAcBonus = 0;
+            int totalSaveBonus = 0;
+            int totalSpellAtkBonus = 0;
+            int totalOtherBonus = 0;
+            List<String> resistances = new ArrayList<>();
+            List<String> specialAbilities = new ArrayList<>();
+
+            // 各属性加成（力量/敏捷/体质/智力/感知/魅力）
+            Map<String, Integer> abilityBonusMap = new HashMap<>();
+
+            for (DndCharacterItem ci : equipped) {
+                DndItem item = itemRepository.findByItemId(ci.getItemId()).orElse(null);
+                if (item == null || item.getDescription() == null) continue;
+
+                // 未同调的需要同调的物品，效果不生效
+                if (Boolean.TRUE.equals(item.getRequiresAttunement()) && !Boolean.TRUE.equals(ci.getAttuned())) {
+                    continue;
+                }
+
+                String desc = item.getDescription();
+                Matcher m = EFFECT_PATTERN.matcher(desc);
+
+                while (m.find()) {
+                    int bonus = 0;
+                    String effect = null;
+
+                    if (m.group(1) != null) {
+                        bonus = Integer.parseInt(m.group(1));
+                        effect = m.group(2);
+                    } else if (m.group(4) != null) {
+                        bonus = Integer.parseInt(m.group(4));
+                        effect = m.group(3);
+                    }
+
+                    if (effect == null || bonus <= 0) continue;
+                    effect = effect.toLowerCase();
+
+                    switch (effect) {
+                        case "法术攻击", "法术攻击加值" -> totalSpellAtkBonus += bonus;
+                        case "ac", "护甲", "护甲等级" -> totalAcBonus += bonus;
+                        case "豁免", "豁免加值" -> totalSaveBonus += bonus;
+                        case "攻击", "攻击加值" -> totalOtherBonus += bonus;
+                        case "伤害" -> totalOtherBonus += bonus;
+                        case "先攻" -> totalOtherBonus += bonus;
+                        case "生命", "生命值", "hp" -> totalOtherBonus += bonus;
+                        case "全属性" -> {
+                            abilityBonusMap.merge("力量", bonus, Integer::sum);
+                            abilityBonusMap.merge("敏捷", bonus, Integer::sum);
+                            abilityBonusMap.merge("体质", bonus, Integer::sum);
+                            abilityBonusMap.merge("智力", bonus, Integer::sum);
+                            abilityBonusMap.merge("感知", bonus, Integer::sum);
+                            abilityBonusMap.merge("魅力", bonus, Integer::sum);
+                        }
+                        case "力量", "敏捷", "体质", "智力", "感知", "魅力" ->
+                            abilityBonusMap.merge(effect, bonus, Integer::sum);
+                    }
+                }
+
+                // 解析抗性/免疫
+                parseResistances(desc, resistances);
+                // 解析特殊能力关键词
+                parseSpecialAbilities(desc, specialAbilities, item.getName());
+            }
+
+            // 叠加到角色字段（不覆盖手动设置的基础值，累加解析出的值）
+            int baseAc = c.getEquipAcBonus() != null ? c.getEquipAcBonus() : 0;
+            int baseSave = c.getEquipSavingThrowBonus() != null ? c.getEquipSavingThrowBonus() : 0;
+            int baseOther = c.getEquipOtherBonus() != null ? c.getEquipOtherBonus() : 0;
+            int baseSpellAtk = c.getSpellAttackBonus() != null ? c.getSpellAttackBonus() : 0;
+
+            // 用临时标记避免重复累加：通过备注区分
+            // 这里采用直接设置策略（每次装备变化重算全部已装备物品）
+            c.setEquipAcBonus(baseAc);  // 保留手动基础值
+            c.setEquipSavingThrowBonus(baseSave);
+
+            // 法术攻击加成：设置基础+装备解析加成
+            // 注意：spellAttackBonus 通常由后端 calculateSpellStats 自动计算
+            // 装备加成应存到单独字段，这里用 equipOtherBonus 暂存
+            if (totalSpellAtkBonus > 0) {
+                log.info("角色 {} 装备解析: 法术攻击+{}", characterId, totalSpellAtkBonus);
+            }
+            if (totalAcBonus > 0) {
+                log.info("角色 {} 装备解析: AC+{}", characterId, totalAcBonus);
+            }
+            if (totalSaveBonus > 0) {
+                log.info("角色 {} 装备解析: 豁免+{}", characterId, totalSaveBonus);
+            }
+
+            // 更新抗性
+            if (!resistances.isEmpty()) {
+                String existing = c.getEquipResistances() != null ? c.getEquipResistances() : "";
+                String newResistances = existing.isEmpty()
+                    ? String.join("、", resistances)
+                    : existing + "、" + String.join("、", resistances);
+                c.setEquipResistances(newResistances);
+            }
+
+            // 更新特殊能力
+            if (!specialAbilities.isEmpty()) {
+                String existing = c.getEquipSpecialAbilities() != null ? c.getEquipSpecialAbilities() : "";
+                String newAbilities = existing.isEmpty()
+                    ? String.join("；", specialAbilities)
+                    : existing + "；" + String.join("；", specialAbilities);
+                c.setEquipSpecialAbilities(newAbilities);
+            }
+
+            // 属性加成记录到特殊能力描述中
+            if (!abilityBonusMap.isEmpty()) {
+                StringBuilder abBonus = new StringBuilder("装备属性加成: ");
+                abilityBonusMap.forEach((k, v) -> abBonus.append(k).append("+").append(v).append(" "));
+                String existing = c.getEquipSpecialAbilities() != null ? c.getEquipSpecialAbilities() : "";
+                c.setEquipSpecialAbilities(existing.isEmpty() ? abBonus.toString().trim() : existing + "；" + abBonus.toString().trim());
+            }
+
+            characterRepository.save(c);
+        });
+    }
+
+    /**
+     * 从描述中解析抗性/免疫
+     */
+    private void parseResistances(String desc, List<String> resistances) {
+        Pattern resPattern = Pattern.compile("(免疫|抗性)[:：]?\\s*([^,，。\\.\\n]+)", Pattern.CASE_INSENSITIVE);
+        Matcher m = resPattern.matcher(desc);
+        while (m.find()) {
+            resistances.add(m.group(1) + m.group(2).trim());
+        }
+    }
+
+    /**
+     * 从描述中解析特殊能力关键词
+     */
+    private void parseSpecialAbilities(String desc, List<String> abilities, String itemName) {
+        String[] keywords = {"暗视", "飞行", "灵异感知", "水中呼吸", "魔法感应",
+                "传送", "隐身", "火焰行走", "自由行动", "预言", "读心"};
+        for (String kw : keywords) {
+            if (desc.contains(kw)) {
+                // 提取相关上下文
+                int idx = desc.indexOf(kw);
+                int end = Math.min(idx + 20, desc.length());
+                String context = desc.substring(idx, end).replaceAll("[,，。\\.\\n].*$", "").trim();
+                if (!context.contains(itemName)) {
+                    abilities.add(context);
+                }
+            }
+        }
+    }
 
     // ==================== 物品查询 ====================
 
@@ -220,6 +388,9 @@ public class DndItemService {
         ci.setEquippedSlot(slot);
         characterItemRepository.save(ci);
 
+        // 重新计算装备效果加成
+        recalculateEquipEffects(characterId);
+
         return Map.of("success", true, "message", "已装备 " + item.getName());
     }
 
@@ -237,6 +408,9 @@ public class DndItemService {
         ci.setEquipped(false);
         ci.setEquippedSlot(null);
         characterItemRepository.save(ci);
+
+        // 重新计算装备效果加成
+        recalculateEquipEffects(characterId);
 
         return Map.of("success", true, "message", "已卸下装备");
     }

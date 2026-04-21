@@ -1,0 +1,642 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.fengling:remote >-------------------------
+[INFO] Building fengling-remote 1.0.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:3.3.2:clean (default-clean) @ remote ---
+[INFO] Deleting C:\Users\mh570\Desktop\fengling\backend\target
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ remote ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 15 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.11.0:compile (default-compile) @ remote ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 148 source files with javac [debug release 17] to target\classes
+[INFO] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/DndSyncService.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/DndSyncService.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 某些消息已经过简化; 请使用 -Xdiags:verbose 重新编译以获得完整输出
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/DndService.java:[4119,38] 已在类 com.fengling.remote.service.DndService中定义了方法 generateSuggestions(java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/AttributeInterpreterService.java:[22,19] 找不到符号
+  符号:   类 DndCharacterRepository
+  位置: 类 com.fengling.remote.service.AttributeInterpreterService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[51,9] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[54,67] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[55,64] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[56,61] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[104,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[119,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[137,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[157,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[49,13] 找不到符号
+  符号:   方法 setCpuUsage(double)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[50,13] 找不到符号
+  符号:   方法 setCpuCores(int)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[51,13] 找不到符号
+  符号:   方法 setCpuName(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[55,13] 找不到符号
+  符号:   方法 setTotalMemory(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[56,13] 找不到符号
+  符号:   方法 setUsedMemory(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[57,13] 找不到符号
+  符号:   方法 setFreeMemory(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[59,13] 找不到符号
+  符号:   方法 setMemoryUsage(double)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[63,13] 找不到符号
+  符号:   方法 setOsName(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[64,13] 找不到符号
+  符号:   方法 setOsVersion(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[65,13] 找不到符号
+  符号:   方法 setHostName(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[66,13] 找不到符号
+  符号:   方法 setUptime(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[80,13] 找不到符号
+  符号:   方法 setTotalDisk(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[81,13] 找不到符号
+  符号:   方法 setFreeDisk(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[82,13] 找不到符号
+  符号:   方法 setUsedDisk(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[85,17] 找不到符号
+  符号:   方法 setDiskUsage(double)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[95,13] 找不到符号
+  符号:   方法 setNetworkBytesSent(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[96,13] 找不到符号
+  符号:   方法 setNetworkBytesRecv(long)
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[123,25] 找不到符号
+  符号:   方法 setPid(int)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[124,25] 找不到符号
+  符号:   方法 setName(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[125,25] 找不到符号
+  符号:   方法 setCpuPercent(double)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[126,25] 找不到符号
+  符号:   方法 setMemoryBytes(long)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[128,25] 找不到符号
+  符号:   方法 setMemoryPercent(double)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[129,25] 找不到符号
+  符号:   方法 setState(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[130,25] 找不到符号
+  符号:   方法 setStartTime(long)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[131,25] 找不到符号
+  符号:   方法 setPath(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[132,25] 找不到符号
+  符号:   方法 setUser(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[133,25] 找不到符号
+  符号:   方法 setThreadCount(int)
+  位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[140,57] 方法引用无效
+  找不到符号
+    符号:   方法 getMemoryPercent()
+    位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[141,51] 方法引用无效
+  找不到符号
+    符号:   方法 getPid()
+    位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[142,49] 方法引用无效
+  找不到符号
+    符号:   方法 getName()
+    位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[143,51] 方法引用无效
+  找不到符号
+    符号:   方法 getCpuPercent()
+    位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[162,9] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.SystemService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[176,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.SystemService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[49,9] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[57,35] 找不到符号
+  符号:   方法 getNetworkBytesSent()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[58,35] 找不到符号
+  符号:   方法 getNetworkBytesRecv()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[69,17] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[85,50] 找不到符号
+  符号:   方法 getNetworkBytesSent()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[86,50] 找不到符号
+  符号:   方法 getNetworkBytesRecv()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[90,35] 找不到符号
+  符号:   方法 getNetworkBytesSent()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[91,35] 找不到符号
+  符号:   方法 getNetworkBytesRecv()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[96,51] 找不到符号
+  符号:   方法 builder()
+  位置: 类 com.fengling.remote.entity.CpuUsageRecord
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[98,35] 找不到符号
+  符号:   方法 getCpuUsage()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[99,38] 找不到符号
+  符号:   方法 getMemoryUsage()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[100,37] 找不到符号
+  符号:   方法 getUsedMemory()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[101,38] 找不到符号
+  符号:   方法 getTotalMemory()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[102,36] 找不到符号
+  符号:   方法 getDiskUsage()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[103,35] 找不到符号
+  符号:   方法 getUsedDisk()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[104,36] 找不到符号
+  符号:   方法 getTotalDisk()
+  位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[110,23] 找不到符号
+  符号:   方法 setGpuUsage(double)
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[111,23] 找不到符号
+  符号:   方法 setGpuName(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[112,23] 找不到符号
+  符号:   方法 setGpuMemoryUsed(double)
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[113,23] 找不到符号
+  符号:   方法 setGpuMemoryTotal(double)
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[114,23] 找不到符号
+  符号:   方法 setGpuTemperature(double)
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[122,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[138,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[205,21] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[211,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[220,23] 找不到符号
+  符号:   方法 getTimestamp()
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[221,31] 找不到符号
+  符号:   方法 getTimestamp()
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[222,31] 找不到符号
+  符号:   方法 getTimestamp()
+  位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[231,9] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[20,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+  原因: 无法推断类型变量 T
+    (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[24,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+  原因: 无法推断类型变量 T
+    (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[28,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+  原因: 无法推断类型变量 T
+    (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[32,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+  原因: 无法推断类型变量 T
+    (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[36,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+  原因: 无法推断类型变量 T
+    (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[40,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+  原因: 无法推断类型变量 T
+    (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[150,31] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[150,66] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[152,17] 找不到符号
+  符号:   方法 setImpression(int)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[155,17] 找不到符号
+  符号:   方法 setImpressionLevel(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[160,9] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.ImpressionService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[177,21] 找不到符号
+  符号:   方法 setImpressionHistory(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[179,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.ImpressionService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[187,21] 找不到符号
+  符号:   方法 getImpressionHistory()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[187,64] 找不到符号
+  符号:   方法 getImpressionHistory()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[191,51] 找不到符号
+  符号:   方法 getImpressionHistory()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[194,13] 找不到符号
+  符号:   变量 log
+  位置: 类 com.fengling.remote.service.ImpressionService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[205,34] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[205,69] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[213,34] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[213,69] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[221,34] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[221,69] 找不到符号
+  符号:   方法 getImpression()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[229,17] 找不到符号
+  符号:   方法 setRelationType(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[230,17] 找不到符号
+  符号:   方法 setWasForced(boolean)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[234,21] 找不到符号
+  符号:   方法 setLoverStatus(java.lang.String)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[235,21] 找不到符号
+  符号:   方法 setCruelCount(relation.g[...]1 : 1)
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[235,44] 找不到符号
+  符号:   方法 getCruelCount()
+  位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[INFO] 100 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.719 s
+[INFO] Finished at: 2026-04-19T12:53:33+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project remote: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/DndService.java:[4119,38] 已在类 com.fengling.remote.service.DndService中定义了方法 generateSuggestions(java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/AttributeInterpreterService.java:[22,19] 找不到符号
+[ERROR]   符号:   类 DndCharacterRepository
+[ERROR]   位置: 类 com.fengling.remote.service.AttributeInterpreterService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[51,9] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[54,67] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[55,64] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[56,61] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[104,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[119,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[137,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/controller/SystemController.java:[157,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.controller.SystemController
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[49,13] 找不到符号
+[ERROR]   符号:   方法 setCpuUsage(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[50,13] 找不到符号
+[ERROR]   符号:   方法 setCpuCores(int)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[51,13] 找不到符号
+[ERROR]   符号:   方法 setCpuName(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[55,13] 找不到符号
+[ERROR]   符号:   方法 setTotalMemory(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[56,13] 找不到符号
+[ERROR]   符号:   方法 setUsedMemory(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[57,13] 找不到符号
+[ERROR]   符号:   方法 setFreeMemory(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[59,13] 找不到符号
+[ERROR]   符号:   方法 setMemoryUsage(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[63,13] 找不到符号
+[ERROR]   符号:   方法 setOsName(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[64,13] 找不到符号
+[ERROR]   符号:   方法 setOsVersion(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[65,13] 找不到符号
+[ERROR]   符号:   方法 setHostName(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[66,13] 找不到符号
+[ERROR]   符号:   方法 setUptime(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[80,13] 找不到符号
+[ERROR]   符号:   方法 setTotalDisk(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[81,13] 找不到符号
+[ERROR]   符号:   方法 setFreeDisk(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[82,13] 找不到符号
+[ERROR]   符号:   方法 setUsedDisk(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[85,17] 找不到符号
+[ERROR]   符号:   方法 setDiskUsage(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[95,13] 找不到符号
+[ERROR]   符号:   方法 setNetworkBytesSent(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[96,13] 找不到符号
+[ERROR]   符号:   方法 setNetworkBytesRecv(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[123,25] 找不到符号
+[ERROR]   符号:   方法 setPid(int)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[124,25] 找不到符号
+[ERROR]   符号:   方法 setName(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[125,25] 找不到符号
+[ERROR]   符号:   方法 setCpuPercent(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[126,25] 找不到符号
+[ERROR]   符号:   方法 setMemoryBytes(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[128,25] 找不到符号
+[ERROR]   符号:   方法 setMemoryPercent(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[129,25] 找不到符号
+[ERROR]   符号:   方法 setState(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[130,25] 找不到符号
+[ERROR]   符号:   方法 setStartTime(long)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[131,25] 找不到符号
+[ERROR]   符号:   方法 setPath(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[132,25] 找不到符号
+[ERROR]   符号:   方法 setUser(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[133,25] 找不到符号
+[ERROR]   符号:   方法 setThreadCount(int)
+[ERROR]   位置: 类型为com.fengling.remote.entity.ProcessInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[140,57] 方法引用无效
+[ERROR]   找不到符号
+[ERROR]     符号:   方法 getMemoryPercent()
+[ERROR]     位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[141,51] 方法引用无效
+[ERROR]   找不到符号
+[ERROR]     符号:   方法 getPid()
+[ERROR]     位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[142,49] 方法引用无效
+[ERROR]   找不到符号
+[ERROR]     符号:   方法 getName()
+[ERROR]     位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[143,51] 方法引用无效
+[ERROR]   找不到符号
+[ERROR]     符号:   方法 getCpuPercent()
+[ERROR]     位置: 类 com.fengling.remote.entity.ProcessInfo
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[162,9] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.SystemService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/SystemService.java:[176,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.SystemService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[49,9] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[57,35] 找不到符号
+[ERROR]   符号:   方法 getNetworkBytesSent()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[58,35] 找不到符号
+[ERROR]   符号:   方法 getNetworkBytesRecv()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[69,17] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[85,50] 找不到符号
+[ERROR]   符号:   方法 getNetworkBytesSent()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[86,50] 找不到符号
+[ERROR]   符号:   方法 getNetworkBytesRecv()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[90,35] 找不到符号
+[ERROR]   符号:   方法 getNetworkBytesSent()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[91,35] 找不到符号
+[ERROR]   符号:   方法 getNetworkBytesRecv()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[96,51] 找不到符号
+[ERROR]   符号:   方法 builder()
+[ERROR]   位置: 类 com.fengling.remote.entity.CpuUsageRecord
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[98,35] 找不到符号
+[ERROR]   符号:   方法 getCpuUsage()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[99,38] 找不到符号
+[ERROR]   符号:   方法 getMemoryUsage()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[100,37] 找不到符号
+[ERROR]   符号:   方法 getUsedMemory()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[101,38] 找不到符号
+[ERROR]   符号:   方法 getTotalMemory()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[102,36] 找不到符号
+[ERROR]   符号:   方法 getDiskUsage()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[103,35] 找不到符号
+[ERROR]   符号:   方法 getUsedDisk()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[104,36] 找不到符号
+[ERROR]   符号:   方法 getTotalDisk()
+[ERROR]   位置: 类型为com.fengling.remote.entity.SystemInfo的变量 info
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[110,23] 找不到符号
+[ERROR]   符号:   方法 setGpuUsage(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[111,23] 找不到符号
+[ERROR]   符号:   方法 setGpuName(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[112,23] 找不到符号
+[ERROR]   符号:   方法 setGpuMemoryUsed(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[113,23] 找不到符号
+[ERROR]   符号:   方法 setGpuMemoryTotal(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[114,23] 找不到符号
+[ERROR]   符号:   方法 setGpuTemperature(double)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[122,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[138,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[205,21] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[211,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[220,23] 找不到符号
+[ERROR]   符号:   方法 getTimestamp()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[221,31] 找不到符号
+[ERROR]   符号:   方法 getTimestamp()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[222,31] 找不到符号
+[ERROR]   符号:   方法 getTimestamp()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CpuUsageRecord的变量 record
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/CpuHistoryService.java:[231,9] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.CpuHistoryService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[20,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+[ERROR]   原因: 无法推断类型变量 T
+[ERROR]     (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[24,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+[ERROR]   原因: 无法推断类型变量 T
+[ERROR]     (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[28,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+[ERROR]   原因: 无法推断类型变量 T
+[ERROR]     (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[32,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+[ERROR]   原因: 无法推断类型变量 T
+[ERROR]     (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[36,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+[ERROR]   原因: 无法推断类型变量 T
+[ERROR]     (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/entity/ApiResponse.java:[40,16] 无法推断com.fengling.remote.entity.ApiResponse<>的类型参数
+[ERROR]   原因: 无法推断类型变量 T
+[ERROR]     (实际参数列表和形式参数列表长度不同)
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[150,31] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[150,66] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[152,17] 找不到符号
+[ERROR]   符号:   方法 setImpression(int)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[155,17] 找不到符号
+[ERROR]   符号:   方法 setImpressionLevel(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[160,9] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.ImpressionService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[177,21] 找不到符号
+[ERROR]   符号:   方法 setImpressionHistory(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[179,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.ImpressionService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[187,21] 找不到符号
+[ERROR]   符号:   方法 getImpressionHistory()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[187,64] 找不到符号
+[ERROR]   符号:   方法 getImpressionHistory()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[191,51] 找不到符号
+[ERROR]   符号:   方法 getImpressionHistory()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[194,13] 找不到符号
+[ERROR]   符号:   变量 log
+[ERROR]   位置: 类 com.fengling.remote.service.ImpressionService
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[205,34] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[205,69] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[213,34] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[213,69] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[221,34] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[221,69] 找不到符号
+[ERROR]   符号:   方法 getImpression()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[229,17] 找不到符号
+[ERROR]   符号:   方法 setRelationType(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[230,17] 找不到符号
+[ERROR]   符号:   方法 setWasForced(boolean)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[234,21] 找不到符号
+[ERROR]   符号:   方法 setLoverStatus(java.lang.String)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[235,21] 找不到符号
+[ERROR]   符号:   方法 setCruelCount(relation.g[...]1 : 1)
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] /C:/Users/mh570/Desktop/fengling/backend/src/main/java/com/fengling/remote/service/ImpressionService.java:[235,44] 找不到符号
+[ERROR]   符号:   方法 getCruelCount()
+[ERROR]   位置: 类型为com.fengling.remote.entity.CharacterRelation的变量 relation
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

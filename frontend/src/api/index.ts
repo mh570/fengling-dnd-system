@@ -194,6 +194,17 @@ export const musicApi = {
   }
 }
 
+// ========== 文件上传 API ==========
+export const fileApi = {
+  uploadImage(file: File) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return request.post<{ code: number; data: { url: string; name: string }; message: string }>('/file/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+  }
+}
+
 export interface SysLogEntry {
   id?: number
   level: string
@@ -453,37 +464,166 @@ export const dndApi = {
   /** 计算负重 */
   getEncumbrance(characterId: string) {
     return request.get(`/dnd/backpack/${characterId}/encumbrance`)
+  },
+
+  // ==================== 游戏时间系统 ====================
+  /** 获取游戏时间 */
+  getGameTime(sessionId: string) {
+    return request.get<{
+      code: number
+      data: {
+        year: number
+        month: number
+        day: number
+        hour: number
+        minute: number
+        second: number
+        timePeriod: string
+        timePeriodChinese: string
+        formattedTime: string
+        isNightTime: boolean
+      }
+    }>(`/dnd/game-time/${sessionId}`)
+  },
+  /** 推进游戏时间 */
+  advanceGameTime(sessionId: string, minutes: number) {
+    return request.post(`/dnd/game-time/${sessionId}/advance`, { minutes })
   }
 }
 
 // ==================== AI角色管理 ====================
+export interface ExampleDialogue {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 export interface AiCharacter {
+  // 基础信息
   characterId: string
   name: string
   avatar?: string
-  source: 'PRESET' | 'USER'
-  category?: string
-  characterType: 'PARTNER' | 'ENEMY' | 'NEUTRAL'
+  source?: 'PRESET' | 'USER'
+  roleType?: 'PARTNER' | 'DM' | 'PLAYER' | 'ENEMY' | 'NEUTRAL'
+  characterType?: 'PARTNER' | 'ENEMY' | 'NEUTRAL' // 兼容旧字段
+  emotionalCategory?: 'COMPANION' | 'ROMANCE' | 'FRIEND' | 'FANTASY'
+  isLover?: boolean
+  isActive?: boolean
+  createdBy?: string
+
+  // 个人信息
+  age?: string
+  gender?: string
+  occupation?: string
+
+  // 外貌描写
+  overallAppearance?: string
+  appearancePrompt?: string
+  appearance?: string // 兼容旧字段
+  bodySize?: string
+  height?: number
+  weight?: number
+  chestSize?: string
+  waistSize?: number
+  hipSize?: string
+  skinTone?: string
+  faceShape?: string
+  eyeColor?: string
+  eyeDetail?: string
+  hairColor?: string
+  hairStyle?: string
+  hairDetail?: string
+  specialFeatures?: string[]
+  mainOutfit?: string
+  outfitStyle?: string
+  outfitColor?: string
+  legwear?: string
+  accessories?: string
+
+  // 性格设定
+  personalityTags?: string | string[]
+  surfacePersonality?: string
+  innerPersonality?: string
+  contradiction?: string
+  motivation?: string
+  growthArc?: string
+  speakingStyle?: string
+  catchphrase?: string
+  speakingHabit?: string
+  toneOfVoice?: string
+  languageStyle?: string
+  likes?: string
+  dislikes?: string
+  hobbies?: string
+  favoriteFood?: string
+  taboos?: string
+
+  // 背景设定
+  background?: string
+  backstory?: string
+  birthplace?: string
+  currentLocation?: string
+  faction?: string
+  religion?: string
+  languages?: string
+
+  // DND设定
   race?: string
   characterClass?: string
   level?: number
   alignment?: string
+  experience?: number
+  // 六维属性
   strength?: number
   dexterity?: number
   constitution?: number
   intelligence?: number
   wisdom?: number
   charisma?: number
+  // 战斗属性
   maxHp?: number
+  currentHp?: number
   armorClass?: number
   speed?: string
-  personality?: string
-  backstory?: string
+  initiativeBonus?: number
+  proficiencyBonus?: number
+  passivePerception?: number
+  // 法术属性
+  spellcastingAbility?: 'INT' | 'WIS' | 'CHA'
+  spellSaveDc?: number
+  spellAttackBonus?: number
+  knownSpells?: string
+  // 其他
+  skills?: string
   abilities?: string
-  systemPrompt?: string
   equipment?: string
-  isActive?: boolean
-  createdBy?: string
+
+  // AI Prompt设定
+  frontPrompt?: string
+  systemPrompt?: string
+  backPrompt?: string
+  greetingMessage?: string
+  exampleDialogue?: ExampleDialogue[]
+
+  // 核心属性（与DND六维整合）
+  appearance?: number       // 外貌 0-10 → 影响魅力
+  purity?: number           // 天真度 0-7 → 影响意志检定
+  awareness?: number       // 认知广度 0-7 → 影响洞察/感知
+  lewdness?: number        // 解放度 0-6 → 影响社交主动性
+  exhibitionism?: number   // 展示欲 0-6 → 影响表演检定
+  xenophilia?: number      // 探索欲 0-6 → 影响知识检定
+
+  // 敏感度属性
+  mouthSensitivity?: number
+  chestSensitivity?: number
+  analSensitivity?: number
+  genitalSensitivity?: number
+
+  // 体液属性
+  semenCapacity?: number
+  milkCapacity?: number
+  isLactating?: boolean
+  vaginalWetness?: number
+  analWetness?: number
 }
 
 export const aiCharacterApi = {
@@ -547,6 +687,164 @@ export const dndRulesApi = {
   getAbilities() { return request.get<DndAbility[]>('/dnd-rules/abilities') },
   getModifier(score: number) { return request.get(`/dnd-rules/modifier/${score}`) },
   getProficiencyBonus(level: number) { return request.get(`/dnd-rules/proficiency/${level}`) },
-  getSpellSchools() { return request.get<DndSpellSchool[]>('/dnd-rules/spell-schools') }
+  getSpellSchools() { return request.get<DndSpellSchool[]>('/dnd-rules/spell-schools') },
+  getCalcStats(characterId: string) { return request.get(`/dnd-rules/calc-stats/${characterId}`) },
+  getSpellSlots(className: string, level: number) { return request.get('/dnd-rules/spell-slots', { params: { className, level } }) },
+  getSpellcastingClasses() { return request.get<string[]>('/dnd-rules/spellcasting-classes') },
+  parseEquipEffect(desc: string) { return request.get('/dnd-rules/parse-equip', { params: { desc } }) }
+}
+
+// ==================== 情感角色 API ====================
+
+export interface EmotionalCharacter {
+  characterId: string
+  name: string
+  avatar?: string
+  source?: 'PRESET' | 'USER'
+  category?: 'COMPANION' | 'ROMANCE' | 'FRIEND' | 'FANTASY'
+  appearance?: string
+  personality?: string
+  speakingStyle?: string
+  hobbies?: string
+  likes?: string
+  dislikes?: string
+  background?: string
+  scenario?: string
+  systemPrompt?: string
+  greetingMessage?: string
+  age?: string
+  occupation?: string
+  tags?: string
+  isActive?: boolean
+  isPublic?: boolean
+  usageCount?: number
+  createdBy?: string
+}
+
+export interface CharacterRelation {
+  relationId: string
+  username: string
+  characterId: string
+  relationName: string
+  intimacy: number
+  trust: number
+  interactionCount: number
+  lastInteractionAt?: string
+  metAt?: string
+  notes?: string
+  memory?: string
+  totalMessages: number
+  totalChatMinutes: number
+}
+
+export const emotionalApi = {
+  /** 获取情感角色列表 */
+  getCharacters(params?: { category?: string; keyword?: string }) {
+    return request.get<{ code: number; data: EmotionalCharacter[] }>('/emotional/characters', { params })
+  },
+  /** 获取单个情感角色 */
+  getCharacter(id: string) {
+    return request.get<{ code: number; data: EmotionalCharacter }>(`/emotional/characters/${id}`)
+  },
+  /** 创建情感角色 */
+  createCharacter(data: Partial<EmotionalCharacter>) {
+    return request.post('/emotional/characters', data)
+  },
+  /** 更新情感角色 */
+  updateCharacter(id: string, data: Partial<EmotionalCharacter>) {
+    return request.put(`/emotional/characters/${id}`, data)
+  },
+  /** 删除情感角色 */
+  deleteCharacter(id: string) {
+    return request.delete(`/emotional/characters/${id}`)
+  },
+  /** 生成角色头像 */
+  generateAvatar(id: string) {
+    return request.post<{ code: number; data: { avatar: string } }>(`/emotional/characters/${id}/generate-avatar`)
+  },
+
+  /** 获取用户关系列表 */
+  getRelations() {
+    return request.get<{ code: number; data: CharacterRelation[] }>('/emotional/relations')
+  },
+  /** 获取与特定角色的关系 */
+  getRelation(characterId: string) {
+    return request.get<{ code: number; data: CharacterRelation }>(`/emotional/relations/${characterId}`)
+  },
+  /** 更新关系 */
+  updateRelation(id: string, data: { intimacy?: number; trust?: number; memory?: string }) {
+    return request.put(`/emotional/relations/${id}`, data)
+  },
+  /** 记录互动 */
+  recordInteraction(characterId: string) {
+    return request.post(`/emotional/relations/${characterId}/interact`)
+  },
+
+  /** 获取角色系统提示词 */
+  getSystemPrompt(characterId: string) {
+    return request.get<{ code: number; data: { systemPrompt: string; greeting: string } }>(`/emotional/characters/${characterId}/system-prompt`)
+  }
+}
+
+// 场景模型配置类型
+export interface SceneModelConfig {
+  id?: number
+  sceneType: string
+  sceneName: string
+  sceneDescription: string
+  providerKey: string
+  modelName: string
+  isActive: boolean
+  sortOrder: number
+  createdAt?: string
+  updatedAt?: string
+  createdBy?: string
+  updatedBy?: string
+  availableProviders?: ProviderOption[]
+}
+
+export interface ProviderOption {
+  key: string
+  name: string
+  icon: string
+  description: string
+}
+
+export interface UpdateSceneModelRequest {
+  sceneType: string
+  providerKey: string
+  modelName?: string
+  isActive?: boolean
+}
+
+export const sceneModelConfigApi = {
+  /** 获取所有场景模型配置 */
+  getAllConfigs() {
+    return request.get<{ code: number; data: SceneModelConfig[] }>('/scene-model-config/list')
+  },
+  /** 获取单个场景配置 */
+  getConfig(sceneType: string) {
+    return request.get<{ code: number; data: SceneModelConfig }>(`/scene-model-config/${sceneType}`)
+  },
+  /** 更新场景模型配置 */
+  updateConfig(data: UpdateSceneModelRequest) {
+    return request.put<{ code: number; data: SceneModelConfig }>('/scene-model-config/update', data)
+  },
+  /** 批量更新场景配置 */
+  batchUpdateConfigs(data: UpdateSceneModelRequest[]) {
+    return request.put<{ code: number; data: SceneModelConfig[] }>('/scene-model-config/batch-update', data)
+  },
+  /** 重置为默认配置 */
+  resetToDefaults() {
+    return request.post<{ code: number }>('/scene-model-config/reset')
+  },
+  /** 获取当前生效的场景路由映射 */
+  getEffectiveRouting() {
+    return request.get<{ code: number; data: Record<string, string> }>('/scene-model-config/effective-routing')
+  },
+  /** 获取可用的模型列表 */
+  getAvailableProviders() {
+    return request.get<{ code: number; data: ProviderOption[] }>('/scene-model-config/available-providers')
+  }
 }
 

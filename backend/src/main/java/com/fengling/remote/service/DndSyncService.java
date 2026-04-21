@@ -29,9 +29,13 @@ public class DndSyncService {
     private final DndItemRepository itemRepository;
     private final DndSyncLogRepository syncLogRepository;
     private final DndSessionRepository sessionRepository;
-    private final AiCharacterRepository aiCharacterRepository;
+    private final CharacterRelationRepository characterRelationRepository;
     private final ObjectMapper objectMapper;
     private final DndConditionService conditionService;
+    private final ImpressionService impressionService;
+    private final DndRollService dndRollService;
+    private final EmotionalCharacterService emotionalCharacterService;
+    private final SseSessionManager sseSessionManager;
 
     // ==================== AI -> 系统同步 ====================
 
@@ -67,7 +71,63 @@ public class DndSyncService {
         // 8. 解析状态移除（REMOVE_CONDITION）
         parseConditionRemove(aiResponse, sessionId, username, result);
 
+        // 9. 解析印象值更新（UPDATE_IMPRESSION）
+        parseImpressionUpdate(aiResponse, sessionId, username, result);
+
+        // 10. 解析骰子检定（ROLL）
+        parseRoll(aiResponse, sessionId, username, result);
+
+        // 11. 解析NPC表白（PROPOSAL）
+        parseProposal(aiResponse, sessionId, username, result);
+
+        // 12. 解析创建NPC（CREATE_CHAR）
+        parseCreateCharacter(aiResponse, sessionId, username, result);
+
+        // 13. 通过SSE广播同步结果到前端
+        broadcastSyncResult(sessionId, result);
+
         return result;
+    }
+
+    /**
+     * 通过SSE广播同步结果到前端
+     */
+    private void broadcastSyncResult(String sessionId, SyncResult result) {
+        try {
+            // 广播角色变更
+            for (SyncResult.CharacterChange change : result.getCharacterChanges()) {
+                Map<String, Object> attributes = new HashMap<>();
+                if (change.getChanges() != null) {
+                    attributes.putAll(change.getChanges());
+                }
+                sseSessionManager.sendAttributeUpdate(sessionId, change.getCharacterId(), attributes);
+            }
+
+            // 广播状态效果变更
+            for (SyncResult.ConditionChange condition : result.getConditionChanges()) {
+                sseSessionManager.sendConditionNotification(sessionId,
+                        condition.getCharacterName(),
+                        condition.getAction(),
+                        condition.getConditionType(),
+                        condition.getDescription());
+            }
+
+            // 广播物品变更
+            for (SyncResult.ItemChange item : result.getItemChanges()) {
+                Map<String, Object> itemData = new HashMap<>();
+                itemData.put("action", item.getAction());
+                itemData.put("itemName", item.getItemName());
+                itemData.put("quantity", item.getQuantity());
+                itemData.put("description", item.getDescription());
+                sseSessionManager.sendEvent(sessionId, "ITEM_UPDATE", itemData);
+            }
+
+            log.debug("SSE广播完成: sessionId={}, 角色变更={}, 状态变更={}, 物品变更={}",
+                    sessionId, result.getCharacterChanges().size(),
+                    result.getConditionChanges().size(), result.getItemChanges().size());
+        } catch (Exception e) {
+            log.warn("SSE广播失败: sessionId={}, error={}", sessionId, e.getMessage());
+        }
     }
 
     // ==================== AI -> 系统：状态同步 ====================
@@ -293,62 +353,8 @@ public class DndSyncService {
         
         characterRepository.save(character);
         
-        // 同步到 ai_characters 表
-        syncToAiCharacter(character);
-        
         result.addChange(character.getCharacterId(), characterName, changes);
         log.info("角色 {} 变更已同步: {}", characterName, changes);
-    }
-    
-    /**
-     * 同步角色变更到 ai_characters 表
-     */
-    private void syncToAiCharacter(DndCharacter character) {
-        if (character == null || character.getName() == null) return;
-        
-        try {
-            List<AiCharacter> existing = aiCharacterRepository.findByName(character.getName());
-            if (!existing.isEmpty()) {
-                AiCharacter aiChar = existing.get(0);
-                // 基础属性
-                aiChar.setGold(character.getGold());
-                aiChar.setMaxHp(character.getMaxHp());
-                aiChar.setCurrentHp(character.getCurrentHp());
-                // 类型转换: Integer -> Long
-                aiChar.setExperience(character.getExperience() != null ? character.getExperience().longValue() : null);
-                aiChar.setLevel(character.getLevel());
-                aiChar.setStrength(character.getStrength());
-                aiChar.setDexterity(character.getDexterity());
-                aiChar.setConstitution(character.getConstitution());
-                aiChar.setIntelligence(character.getIntelligence());
-                aiChar.setWisdom(character.getWisdom());
-                aiChar.setCharisma(character.getCharisma());
-                aiChar.setArmorClass(character.getArmorClass());
-                aiChar.setEquipment(character.getEquipment());
-                aiChar.setBackpack(character.getBackpack());
-                aiChar.setSkills(character.getSkills());
-                aiChar.setKnownSpells(character.getKnownSpells());
-                // 扩展字段
-                if (character.getAlignment() != null) aiChar.setAlignment(character.getAlignment());
-                if (character.getDescription() != null) aiChar.setDescription(character.getDescription());
-                if (character.getSystemPrompt() != null) aiChar.setPersonality(character.getSystemPrompt());
-                if (character.getBackstory() != null) aiChar.setBackstory(character.getBackstory());
-                if (character.getLanguages() != null) aiChar.setLanguages(character.getLanguages());
-                if (character.getSavingThrowsJson() != null) aiChar.setSavingThrows(character.getSavingThrowsJson());
-                if (character.getSpellcastingAbility() != null) aiChar.setSpellcastingAbility(character.getSpellcastingAbility());
-                if (character.getSpellSaveDc() != null) aiChar.setSpellSaveDc(character.getSpellSaveDc());
-                if (character.getSpellAttackBonus() != null) aiChar.setSpellAttackBonus(character.getSpellAttackBonus());
-                if (character.getProficientSkills() != null) aiChar.setSkills(character.getProficientSkills());
-                if (character.getSpeed() != null) aiChar.setSpeed(String.valueOf(character.getSpeed()));
-                if (character.getRace() != null) aiChar.setRace(character.getRace());
-                if (character.getCharacterClass() != null) aiChar.setCharacterClass(character.getCharacterClass());
-                aiChar.setUpdatedAt(java.time.LocalDateTime.now());
-                aiCharacterRepository.save(aiChar);
-                log.debug("已同步角色 {} 到 ai_characters（含扩展字段）", character.getName());
-            }
-        } catch (Exception e) {
-            log.warn("同步到 ai_characters 失败: {}", e.getMessage());
-        }
     }
 
     private Object getCharacterField(DndCharacter c, String field) {
@@ -452,9 +458,7 @@ public class DndSyncService {
                 }
             }
             case "speed" -> {
-                if (value instanceof Number) {
-                    c.setSpeed(((Number) value).intValue());
-                }
+                c.setSpeed(value != null ? value.toString() : null);
             }
             case "skills" -> {
                 if (value instanceof String) {
@@ -1097,6 +1101,7 @@ public class DndSyncService {
     public static class SyncResult {
         private List<CharacterChange> characterChanges = new ArrayList<>();
         private List<ItemGain> itemGains = new ArrayList<>();
+        private List<ItemChange> itemChanges = new ArrayList<>();
         private List<LevelUpInfo> levelUps = new ArrayList<>();
         private List<ConditionChange> conditionChanges = new ArrayList<>();
 
@@ -1106,6 +1111,10 @@ public class DndSyncService {
 
         public void addItem(String itemName, int quantity, String characterId, String characterName) {
             itemGains.add(new ItemGain(itemName, quantity, characterId, characterName));
+        }
+
+        public void addItemChange(String action, String itemName, int quantity, String description) {
+            itemChanges.add(new ItemChange(action, itemName, quantity, description));
         }
 
         public void addLevelUp(String characterId, String name, int oldLevel, int newLevel, int hpIncrease) {
@@ -1118,7 +1127,7 @@ public class DndSyncService {
         }
 
         public boolean hasChanges() {
-            return !characterChanges.isEmpty() || !itemGains.isEmpty()
+            return !characterChanges.isEmpty() || !itemGains.isEmpty() || !itemChanges.isEmpty()
                    || !levelUps.isEmpty() || !conditionChanges.isEmpty();
         }
 
@@ -1138,6 +1147,14 @@ public class DndSyncService {
         }
 
         @lombok.Data @lombok.AllArgsConstructor
+        public static class ItemChange {
+            private String action;
+            private String itemName;
+            private int quantity;
+            private String description;
+        }
+
+        @lombok.Data @lombok.AllArgsConstructor
         public static class LevelUpInfo {
             private String characterId;
             private String characterName;
@@ -1153,6 +1170,300 @@ public class DndSyncService {
             private String action;      // "APPLY" or "REMOVE"
             private String conditionType;
             private String description;
+        }
+    }
+
+    // ==================== 新指令解析方法 ====================
+
+    /**
+     * 解析 [UPDATE_IMPRESSION] 指令
+     * 格式：[UPDATE_IMPRESSION]
+     * {
+     *   "npcName": "NPC名称",
+     *   "delta": 10,
+     *   "reason": "赠送了玫瑰花"
+     * }
+     * [/UPDATE_IMPRESSION]
+     */
+    private void parseImpressionUpdate(String response, String sessionId, String username, SyncResult result) {
+        String pattern = "\\[UPDATE_IMPRESSION\\](.*?)\\[/UPDATE_IMPRESSION\\]";
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(pattern,
+                java.util.regex.Pattern.DOTALL).matcher(response);
+
+        while (matcher.find()) {
+            try {
+                String jsonStr = matcher.group(1).trim();
+                Map<String, Object> data = objectMapper.readValue(jsonStr, Map.class);
+
+                String npcName = (String) data.get("npcName");
+                Integer delta = data.get("delta") != null
+                        ? ((Number) data.get("delta")).intValue() : 0;
+                String reason = (String) data.getOrDefault("reason", "剧情互动");
+
+                if (npcName != null && delta != 0) {
+                    // 查找NPC角色
+                    List<DndCharacter> chars = characterRepository.findAll().stream()
+                            .filter(c -> c.getName().equals(npcName))
+                            .filter(c -> c.getSessionId() == null || c.getSessionId().equals(sessionId))
+                            .toList();
+
+                    if (!chars.isEmpty()) {
+                        DndCharacter character = chars.get(0);
+                        String npcId = character.getCharacterId();
+
+                        // 获取主角角色
+                        List<DndCharacter> playerChars = characterRepository.findBySessionId(sessionId).stream()
+                                .filter(c -> "PLAYER".equals(c.getType()))
+                                .toList();
+
+                        if (!playerChars.isEmpty()) {
+                            String playerId = playerChars.get(0).getCharacterId();
+
+                            // 查找或创建CharacterRelation
+                            var relation = characterRelationRepository
+                                    .findByUsernameAndCharacterId(username, npcId)
+                                    .orElseGet(() -> {
+                                        CharacterRelation newRelation = new CharacterRelation();
+                                        newRelation.setRelationId(UUID.randomUUID().toString());
+                                        newRelation.setUsername(username);
+                                        newRelation.setCharacterId(npcId);
+                                        newRelation.setRelationName("初识");
+                                        return characterRelationRepository.save(newRelation);
+                                    });
+
+                            // 更新印象值
+                            impressionService.updateImpression(relation, delta, reason);
+                            characterRelationRepository.save(relation);
+
+                            logSync("AI_TO_SYSTEM", "IMPRESSION", npcId,
+                                    "UPDATE", "impression", "", String.valueOf(delta),
+                                    reason, sessionId, username);
+
+                            result.addConditionChange(npcId, npcName,
+                                    "UPDATE_IMPRESSION", "delta=" + delta, reason);
+                            log.info("AI更新NPC {} 对主角印象值: {} ({})", npcName, delta, reason);
+                        }
+                    }
+                }
+            } catch (JsonProcessingException e) {
+                log.warn("解析UPDATE_IMPRESSION指令失败: {}", e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 解析 [ROLL] 指令
+     * 格式：[ROLL]
+     * {
+     *   "characterName": "角色名",
+     *   "expression": "1d20+5",
+     *   "rollType": "ATTACK",
+     *   "action": "攻击哥布林"
+     * }
+     * [/ROLL]
+     */
+    private void parseRoll(String response, String sessionId, String username, SyncResult result) {
+        String pattern = "\\[ROLL\\](.*?)\\[/ROLL\\]";
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(pattern,
+                java.util.regex.Pattern.DOTALL).matcher(response);
+
+        while (matcher.find()) {
+            try {
+                String jsonStr = matcher.group(1).trim();
+                Map<String, Object> data = objectMapper.readValue(jsonStr, Map.class);
+
+                String characterName = (String) data.get("characterName");
+                String expression = (String) data.get("expression");
+                String rollType = (String) data.getOrDefault("rollType", "OTHER");
+                String action = (String) data.getOrDefault("action", "");
+
+                if (characterName != null && expression != null) {
+                    // 查找角色
+                    List<DndCharacter> chars = characterRepository.findAll().stream()
+                            .filter(c -> c.getName().equals(characterName))
+                            .filter(c -> c.getSessionId() == null || c.getSessionId().equals(sessionId))
+                            .toList();
+
+                    String characterId = chars.isEmpty() ? null : chars.get(0).getCharacterId();
+
+                    // 执行骰子投掷
+                    DndRollService.RollResult rollResult = dndRollService.roll(
+                            sessionId, characterId, characterName,
+                            username, expression, rollType, action);
+
+                    // 记录到结果
+                    logSync("AI_TO_SYSTEM", "ROLL", characterId != null ? characterId : "NULL",
+                            "ROLL", "expression", "", expression,
+                            "AI剧情投掷", sessionId, username);
+
+                    log.info("AI记录骰子: {} 投掷 {} = {}", characterName, expression, rollResult.total);
+                }
+            } catch (JsonProcessingException e) {
+                log.warn("解析ROLL指令失败: {}", e.getMessage());
+            } catch (Exception e) {
+                log.warn("执行ROLL指令失败: {}", e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 解析 [PROPOSAL] 指令
+     * 格式：[PROPOSAL]
+     * {
+     *   "npcName": "NPC名称",
+     *   "type": "confession",
+     *   "method": "SINCERE",
+     *   "success": true
+     * }
+     * [/PROPOSAL]
+     */
+    private void parseProposal(String response, String sessionId, String username, SyncResult result) {
+        String pattern = "\\[PROPOSAL\\](.*?)\\[/PROPOSAL\\]";
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(pattern,
+                java.util.regex.Pattern.DOTALL).matcher(response);
+
+        while (matcher.find()) {
+            try {
+                String jsonStr = matcher.group(1).trim();
+                Map<String, Object> data = objectMapper.readValue(jsonStr, Map.class);
+
+                String npcName = (String) data.get("npcName");
+                String type = (String) data.getOrDefault("type", "confession");
+                String method = (String) data.getOrDefault("method", "SINCERE");
+                Boolean success = (Boolean) data.getOrDefault("success", false);
+
+                if (npcName != null) {
+                    // 查找NPC角色
+                    List<DndCharacter> chars = characterRepository.findAll().stream()
+                            .filter(c -> c.getName().equals(npcName))
+                            .filter(c -> c.getSessionId() == null || c.getSessionId().equals(sessionId))
+                            .toList();
+
+                    if (!chars.isEmpty()) {
+                        DndCharacter character = chars.get(0);
+                        String npcId = character.getCharacterId();
+
+                        // 获取主角
+                        List<DndCharacter> playerChars = characterRepository.findBySessionId(sessionId).stream()
+                                .filter(c -> "PLAYER".equals(c.getType()))
+                                .toList();
+
+                        if (!playerChars.isEmpty()) {
+                            // 使用EmotionalCharacterService处理告白
+                            if ("confession".equals(type)) {
+                                Map<String, Object> proposalResult = emotionalCharacterService.handleProposal(
+                                        username, npcId, false);  // AI剧情中默认不强制
+
+                                Boolean wasSuccess = (Boolean) proposalResult.getOrDefault("success", success);
+                                String message = (String) proposalResult.getOrDefault("message", "");
+
+                                logSync("AI_TO_SYSTEM", "PROPOSAL", npcId,
+                                        type.toUpperCase(), "result", "", String.valueOf(wasSuccess),
+                                        "AI剧情告白: " + message, sessionId, username);
+
+                                log.info("AI处理告白: {} 对 {} 告白, 结果: {}, 消息: {}",
+                                        username, npcName, wasSuccess ? "成功" : "失败", message);
+                            }
+                        }
+                    }
+                }
+            } catch (JsonProcessingException e) {
+                log.warn("解析PROPOSAL指令失败: {}", e.getMessage());
+            } catch (Exception e) {
+                log.warn("执行PROPOSAL指令失败: {}", e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 解析 [CREATE_CHAR] 指令
+     * 格式：[CREATE_CHAR]
+     * {
+     *   "name": "角色名",
+     *   "race": "ELF",
+     *   "class": "RANGER",
+     *   "level": 3,
+     *   "hp": 25,
+     *   "ac": 15,
+     *   "str": 14,
+     *   "dex": 16,
+     *   "con": 12,
+     *   "int": 10,
+     *   "wis": 13,
+     *   "cha": 8,
+     *   "description": "描述",
+     *   "role": "NPC"
+     * }
+     * [/CREATE_CHAR]
+     */
+    private void parseCreateCharacter(String response, String sessionId, String username, SyncResult result) {
+        String pattern = "\\[CREATE_CHAR\\](.*?)\\[/CREATE_CHAR\\]";
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(pattern,
+                java.util.regex.Pattern.DOTALL).matcher(response);
+
+        while (matcher.find()) {
+            try {
+                String jsonStr = matcher.group(1).trim();
+                Map<String, Object> data = objectMapper.readValue(jsonStr, Map.class);
+
+                String name = (String) data.get("name");
+                String race = (String) data.getOrDefault("race", "HUMAN");
+                String characterClass = (String) data.getOrDefault("class", "FIGHTER");
+                Integer level = data.get("level") != null
+                        ? ((Number) data.get("level")).intValue() : 1;
+                Integer hp = data.get("hp") != null
+                        ? ((Number) data.get("hp")).intValue() : 10;
+                Integer ac = data.get("ac") != null
+                        ? ((Number) data.get("ac")).intValue() : 10;
+                String description = (String) data.getOrDefault("description", "");
+                String role = (String) data.getOrDefault("role", "NPC");
+
+                if (name != null && !name.isBlank()) {
+                    // 创建新角色
+                    DndCharacter character = DndCharacter.builder()
+                            .characterId(UUID.randomUUID().toString())
+                            .name(name)
+                            .race(race)
+                            .characterClass(characterClass)
+                            .level(level)
+                            .maxHp(hp)
+                            .currentHp(hp)
+                            .armorClass(ac)
+                            .type(role)
+                            .description(description)
+                            .sessionId(sessionId)
+                            .username(username)
+                            .build();
+
+                    // 设置属性
+                    if (data.get("str") != null) character.setStrength(((Number) data.get("str")).intValue());
+                    if (data.get("dex") != null) character.setDexterity(((Number) data.get("dex")).intValue());
+                    if (data.get("con") != null) character.setConstitution(((Number) data.get("con")).intValue());
+                    if (data.get("int") != null) character.setIntelligence(((Number) data.get("int")).intValue());
+                    if (data.get("wis") != null) character.setWisdom(((Number) data.get("wis")).intValue());
+                    if (data.get("cha") != null) character.setCharisma(((Number) data.get("cha")).intValue());
+
+                    characterRepository.save(character);
+
+                    logSync("AI_TO_SYSTEM", "CHARACTER", character.getCharacterId(),
+                            "CREATE", "name", "", name,
+                            "AI剧情创建", sessionId, username);
+
+                    result.addChange(character.getCharacterId(), name, Map.of(
+                            "race", race,
+                            "class", characterClass,
+                            "level", level,
+                            "hp", hp,
+                            "ac", ac
+                    ));
+
+                    log.info("AI创建角色: {} ({} {})", name, race, characterClass);
+                }
+            } catch (JsonProcessingException e) {
+                log.warn("解析CREATE_CHAR指令失败: {}", e.getMessage());
+            } catch (Exception e) {
+                log.warn("执行CREATE_CHAR指令失败: {}", e.getMessage());
+            }
         }
     }
 }

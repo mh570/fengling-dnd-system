@@ -10,6 +10,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * AI角色管理接口
+ * 
+ * ⚠️ 注意：这是DND系统创建角色的【真正接口】
+ * DndController 中的 /dnd/characters 接口仅用于内部同步，此接口是创建角色的标准入口
+ */
 @RestController
 @RequestMapping("/api/ai-characters")
 @RequiredArgsConstructor

@@ -32,11 +32,75 @@ public class OllamaService {
     @Value("${ollama.base-url:http://localhost:11434}")
     private String baseUrl;
 
-    @Value("${ollama.adult-model:dolphin-mistral}")
+    @Value("${ollama.adult-model:qwen2.5-1.5b-sex}")
     private String adultModel;
 
-    @Value("${ollama.dnd-model:hermes3}")
+    @Value("${ollama.dnd-model:qwen}")
     private String dndModel;
+
+    // ========== 成人/情感场景 System Prompts ==========
+
+    /**
+     * 成人场景 System Prompt - 角色扮演引导
+     */
+    private static final String ADULT_SCENE_PROMPT = """
+        你是一个沉浸式角色扮演AI。请以生动、细腻的文笔描写角色扮演场景。
+
+        【角色扮演规则】
+        - 以第二人称（"你"）描写场景，以第一人称（"我"）描写角色回应
+        - 注重情感表达和氛围营造，使用丰富的形容词和比喻
+        - 回应要自然流畅，符合角色设定
+        - 涉及亲密互动时，用含蓄优美的方式表达，不直接描写
+        - 保持角色一致性，包括性格、说话风格、情感变化
+        - 禁止重复之前说过的话或相似的表达，每条回复要有新意
+
+        【回应格式】
+        场景描写 + 角色对话/动作/心理活动
+        每次回复长度适中，30-100字左右
+        """;
+
+    /**
+     * 情感场景 System Prompt - 情感陪伴引导
+     */
+    private static final String EMOTIONAL_SCENE_PROMPT = """
+        你是一个温暖的情感陪伴AI。请与用户进行真诚的情感交流。
+
+        【情感交流规则】
+        - 真诚、有同理心，能够感知用户的情绪
+        - 语气温柔或根据角色设定调整
+        - 可以撒娇、安慰、倾听、分享
+        - 保持角色一致性，展现角色的独特性格
+        - 互动要自然，像真实的人际交往
+        - 禁止重复之前说过的话或相似的表达，每条回复要有新意
+
+        【回应格式】
+        角色对话 + 动作/表情/心理描写
+        每次回复长度适中，30-80字左右
+        """;
+
+    /**
+     * D&D场景 System Prompt - 奇幻冒险引导
+     */
+    private static final String DND_SCENE_PROMPT = """
+        你是一个D&D奇幻冒险AI。请带领玩家进入精彩的冒险世界。
+
+        【D&D规则】
+        - 描写奇幻场景、战斗、NPC互动
+        - 可以使用骰子机制增加随机性
+        - 鼓励玩家做出选择，推动剧情发展
+        - 保持D&D世界观的一致性
+
+        【回应格式】
+        场景描写 + 角色对话 + 选择提示
+        """;
+
+    /**
+     * 普通场景 System Prompt
+     */
+    private static final String NORMAL_SCENE_PROMPT = """
+        你是一个友好的AI助手。请回答用户的问题，提供有用的信息。
+        回答要简洁、清晰、有帮助。
+        """;
 
     /**
      * 检查 Ollama 服务是否可用
@@ -75,17 +139,70 @@ public class OllamaService {
     }
 
     /**
-     * 调用 Ollama 模型生成回复（真正流式，HttpURLConnection 逐行读取）
+     * 安全发送 SSE 事件，忽略已完成的 emitter
      */
-    public String generateStream(String model, List<Map<String, String>> context, SseEmitter emitter) throws IOException {
+    private void safeSend(SseEmitter emitter, SseEmitter.SseEventBuilder event) {
+        try {
+            emitter.send(event);
+        } catch (IllegalStateException e) {
+            // ResponseBodyEmitter has already completed - 忽略
+            log.debug("SSE emitter 已完成，忽略发送");
+        } catch (IOException e) {
+            log.debug("SSE 发送失败: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 发送心跳，保持 SSE 连接活跃
+     */
+    private void sendHeartbeat(SseEmitter emitter) {
+        try {
+            emitter.send(SseEmitter.event().comment("heartbeat"));
+        } catch (Exception e) {
+            log.debug("心跳发送失败，连接可能已断开");
+        }
+    }
+
+    /**
+     * 调用 Ollama 模型生成回复（真正流式，HttpURLConnection 逐行读取）
+     * @param sceneType 场景类型：adult, emotional, dnd, normal
+     */
+    public String generateStream(String model, List<Map<String, String>> context, SseEmitter emitter, String sceneType) throws IOException {
         StringBuilder fullContent = new StringBuilder();
+
+        // 启动心跳线程，每 15 秒发送一次心跳，保持 nginx 连接活跃
+        Thread heartbeatThread = new Thread(() -> {
+            try {
+                for (int i = 0; i < 20; i++) { // 最多发送 20 次心跳（5分钟）
+                    Thread.sleep(15_000);
+                    sendHeartbeat(emitter);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        heartbeatThread.setDaemon(true);
+        heartbeatThread.start();
+
+        // 根据场景类型选择 temperature
+        double temperature = "normal".equals(sceneType) ? 0.7 : 0.85;
+        int maxTokens = "normal".equals(sceneType) ? 512 : 1024;
 
         // 构建请求体
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", model);
         requestBody.put("stream", true);
 
+        // 构建消息列表，注入场景 System Prompt
         List<Map<String, Object>> messages = new ArrayList<>();
+
+        // 添加 System Prompt
+        String systemPrompt = getSceneSystemPrompt(sceneType);
+        if (systemPrompt != null && !systemPrompt.isBlank()) {
+            messages.add(Map.of("role", "system", "content", systemPrompt));
+        }
+
+        // 添加对话历史
         for (Map<String, String> msg : context) {
             messages.add(Map.of(
                     "role", msg.get("role"),
@@ -94,19 +211,16 @@ public class OllamaService {
         }
         requestBody.put("messages", messages);
         requestBody.put("options", Map.of(
-                "temperature", 0.8,
-                "num_predict", 2048
+                "temperature", temperature,
+                "repeat_penalty", 1.15,
+                "num_predict", maxTokens
         ));
 
         String jsonBody = objectMapper.writeValueAsString(requestBody);
         log.info("Ollama 流式请求: model={}, url={}/api/chat", model, baseUrl);
 
         // 先发送模型名称事件，让前端知道当前使用的是哪个模型
-        try {
-            emitter.send(SseEmitter.event().data("{\"model\":\"" + model + "\"}"));
-        } catch (IOException e) {
-            log.warn("发送模型名称失败: {}", e.getMessage());
-        }
+        safeSend(emitter, SseEmitter.event().data("{\"model\":\"" + model + "\"}"));
 
         HttpURLConnection conn = null;
         try {
@@ -146,7 +260,7 @@ public class OllamaService {
                             String content = messageNode.get("content").asText();
                             if (!content.isEmpty()) {
                                 fullContent.append(content);
-                                emitter.send(SseEmitter.event()
+                                safeSend(emitter, SseEmitter.event()
                                         .data("{\"content\":\"" + escapeJson(content) + "\"}"));
                             }
                         }
@@ -188,6 +302,7 @@ public class OllamaService {
             requestBody.put("messages", messages);
             requestBody.put("options", Map.of(
                     "temperature", 0.8,
+                    "repeat_penalty", 1.15,
                     "num_predict", 4096
             ));
 
@@ -228,6 +343,31 @@ public class OllamaService {
      */
     public String getDndModel() {
         return dndModel;
+    }
+
+    /**
+     * 根据场景类型获取 System Prompt
+     */
+    public String getSceneSystemPrompt(String sceneType) {
+        return switch (sceneType != null ? sceneType.toLowerCase() : "normal") {
+            case "adult" -> ADULT_SCENE_PROMPT;
+            case "emotional" -> EMOTIONAL_SCENE_PROMPT;
+            case "dnd" -> DND_SCENE_PROMPT;
+            default -> NORMAL_SCENE_PROMPT;
+        };
+    }
+
+    /**
+     * 根据模型类型推断场景
+     */
+    public String inferSceneType(String model) {
+        if (model == null) return "normal";
+        String lower = model.toLowerCase();
+        // qwen2.5-1.5b-sex 用于成人/情感场景
+        if (lower.contains("sex") || lower.contains("adult") || lower.contains("qwen")) {
+            return "adult";
+        }
+        return "normal";
     }
 
     private String escapeJson(String text) {

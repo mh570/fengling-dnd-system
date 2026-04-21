@@ -17,6 +17,18 @@ public class AiProviderConfig {
 
     private String defaultProvider = "deepseek";
     private Map<String, ProviderSettings> providers = new HashMap<>();
+    
+    /**
+     * 场景路由配置：场景 → 模型provider映射
+     * 可在 application.yml 中配置，覆盖默认行为
+     * 
+     * 示例：
+     *   scene-routing:
+     *     EMOTIONAL: qwen
+     *     ROMANCE: ollama
+     *     DND: deepseek
+     */
+    private Map<String, String> sceneRouting = new HashMap<>();
 
     @Data
     public static class ProviderSettings {
@@ -58,6 +70,11 @@ public class AiProviderConfig {
         return providers.get(defaultProvider);
     }
 
+    /** 获取指定 provider 配置（getProvider 的别名） */
+    public ProviderSettings getSettings(String providerId) {
+        return getProvider(providerId);
+    }
+
     /** 获取默认 provider 的 ID */
     public String getDefaultProviderKey() {
         return defaultProvider;
@@ -66,5 +83,23 @@ public class AiProviderConfig {
     /** 获取所有可用的 provider 列表（前端展示用） */
     public Map<String, ProviderSettings> getAllProviders() {
         return providers;
+    }
+    
+    /**
+     * 获取场景路由映射
+     */
+    public Map<String, String> getSceneRouting() {
+        return sceneRouting;
+    }
+    
+    /**
+     * 根据场景获取对应的provider key（支持配置覆盖）
+     */
+    public String getProviderKeyForScene(String scene) {
+        if (sceneRouting != null && sceneRouting.containsKey(scene)) {
+            return sceneRouting.get(scene);
+        }
+        // 返回默认provider
+        return defaultProvider;
     }
 }

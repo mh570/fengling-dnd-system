@@ -8,11 +8,13 @@ import com.fengling.remote.entity.DndMap;
 import com.fengling.remote.entity.DndRoll;
 import com.fengling.remote.entity.DndSession;
 import com.fengling.remote.entity.DndToken;
+import com.fengling.remote.entity.GameTime;
 import com.fengling.remote.service.DndCombatService;
 import com.fengling.remote.service.DndConditionService;
 import com.fengling.remote.service.DndItemService;
 import com.fengling.remote.service.DndRollService;
 import com.fengling.remote.service.DndService;
+import com.fengling.remote.service.GameTimeService;
 import com.fengling.remote.service.SseSessionManager;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -38,6 +40,7 @@ public class DndController {
     private final DndCombatService dndCombatService;
     private final DndItemService dndItemService;
     private final SseSessionManager sseSessionManager;
+    private final GameTimeService gameTimeService;
 
     // ==================== 会话管理 ====================
 
@@ -52,6 +55,11 @@ public class DndController {
     @GetMapping("/sessions")
     public ApiResponse<?> getSessions(Authentication auth) {
         return ApiResponse.success(dndService.getSessions(auth.getName()));
+    }
+
+    @GetMapping("/sessions/{sessionId}")
+    public ApiResponse<?> getSession(@PathVariable String sessionId) {
+        return ApiResponse.success(dndService.getSessionById(sessionId));
     }
 
     @GetMapping("/sessions/{sessionId}/messages")
@@ -89,7 +97,13 @@ public class DndController {
     }
 
     // ==================== 角色管理 ====================
+    // ⚠️ 注意：此模块的 /characters 接口为【内部接口】，不推荐前端直接调用
+    // 创建角色的真正入口是 /api/ai-characters
 
+    /**
+     * @deprecated 此接口为内部同步接口，推荐使用 POST /api/ai-characters 创建角色
+     */
+    @Deprecated
     @PostMapping("/characters")
     public ApiResponse<?> createCharacter(@RequestBody DndCharacter character, Authentication auth) {
         // 处理 characterType -> type 的映射（前端使用 characterType）
@@ -110,74 +124,63 @@ public class DndController {
         return ApiResponse.success(dndService.createCharacter(character));
     }
 
+    /**
+     * @deprecated 推荐使用 GET /api/ai-characters 获取角色列表
+     */
+    @Deprecated
     @GetMapping("/characters")
     public ApiResponse<?> getCharacters(Authentication auth) {
         return ApiResponse.success(dndService.getCharacters(auth.getName()));
     }
 
+    /**
+     * @deprecated 推荐使用 GET /api/ai-characters/{id} 获取角色详情
+     */
+    @Deprecated
     @GetMapping("/characters/{type}")
     public ApiResponse<?> getCharactersByType(@PathVariable String type, Authentication auth) {
         return ApiResponse.success(dndService.getCharactersByType(type, auth.getName()));
     }
 
+    /**
+     * @deprecated 推荐使用 GET /api/ai-characters/{id} 获取角色详情
+     */
+    @Deprecated
     @GetMapping("/characters/detail/{characterId}")
     public ApiResponse<?> getCharacterDetail(@PathVariable String characterId) {
         return ApiResponse.success(dndService.getCharacterDetail(characterId));
     }
 
+    /**
+     * @deprecated 推荐使用 PUT /api/ai-characters/{id} 更新角色
+     */
+    @Deprecated
     @PutMapping("/characters/{characterId}")
     public ApiResponse<?> updateCharacter(@PathVariable String characterId, @RequestBody DndCharacter character) {
         return ApiResponse.success(dndService.updateCharacter(characterId, character));
     }
 
+    /**
+     * @deprecated 推荐使用 DELETE /api/ai-characters/{id} 删除角色
+     */
+    @Deprecated
     @DeleteMapping("/characters/{characterId}")
     public ApiResponse<?> deleteCharacter(@PathVariable String characterId) {
         dndService.deleteCharacter(characterId);
         return ApiResponse.success("角色已删除");
     }
 
-    // ==================== DND角色 ↔ AI角色库 双向同步 ====================
-
-    /**
-     * 将DND角色同步到AI角色库
-     */
-    @PostMapping("/characters/{characterId}/sync-to-ai")
-    public ApiResponse<?> syncToAiCharacter(
-            @PathVariable String characterId,
-            Authentication auth) {
-        try {
-            String username = auth != null ? auth.getName() : "anonymous";
-            Map<String, Object> result = dndService.syncToAiCharacter(characterId, username);
-            return ApiResponse.success(result);
-        } catch (Exception e) {
-            return ApiResponse.error("同步失败: " + e.getMessage());
-        }
-    }
-
-    /**
-     * 获取DND角色已关联的AI角色ID
-     */
-    @GetMapping("/characters/{characterId}/linked-ai")
-    public ApiResponse<?> getLinkedAiCharacter(@PathVariable String characterId) {
-        try {
-            String linkedId = dndService.getLinkedAiCharacterId(characterId);
-            return ApiResponse.success(Map.of("linkedAiCharacterId", linkedId));
-        } catch (Exception e) {
-            return ApiResponse.error("获取关联失败: " + e.getMessage());
-        }
-    }
-
     // ==================== 对话接口 ====================
 
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chat(@RequestBody PlayerMessageRequest request, Authentication auth) {
-        String username = auth.getName();
+        String username = auth != null ? auth.getName() : "anonymous";
         return dndService.streamPlayerMessage(request.getSessionId(), request.getMessage(), username);
     }
 
     @PostMapping(value = "/chat/npc", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatWithNpc(@RequestBody NpcMessageRequest request, Authentication auth) {
-        String username = auth.getName();
+        String username = auth != null ? auth.getName() : "anonymous";
         return dndService.streamNpcInteraction(request.getSessionId(), request.getNpcCharacterId(), request.getMessage(), username);
     }
 
@@ -270,6 +273,26 @@ public class DndController {
         return ApiResponse.success("Token已删除");
     }
 
+    // ==================== AI建议生成 ====================
+
+    /**
+     * 根据当前情境生成AI建议选项
+     */
+    @PostMapping("/sessions/{sessionId}/suggestions")
+    public ApiResponse<?> generateSuggestions(
+            @PathVariable String sessionId,
+            @RequestBody SuggestionRequest request,
+            Authentication auth) {
+        try {
+            List<Map<String, String>> suggestions = dndService.generateSuggestions(
+                    sessionId, request.getType(), request.getContext(), request.getCharacterId());
+            return ApiResponse.success(Map.of("suggestions", suggestions));
+        } catch (Exception e) {
+            log.error("生成AI建议失败", e);
+            return ApiResponse.error("生成建议失败: " + e.getMessage());
+        }
+    }
+
     // ==================== 请求 DTO ====================
 
     @Data
@@ -350,6 +373,13 @@ public class DndController {
         private Integer maxHp;
     }
 
+    @Data
+    public static class SuggestionRequest {
+        private String type;        // dice, attack, spell, item, move, perception
+        private String context;     // 最近的消息上下文
+        private String characterId; // 当前角色ID
+    }
+
     // ==================== 骰子系统 ====================
 
     /**
@@ -368,10 +398,38 @@ public class DndController {
                     request.getRollType(),
                     request.getDndAction()
             );
+            
+            // 保存骰子结果到消息流
+            String actionName = request.getDndAction() != null && !request.getDndAction().isEmpty()
+                    ? request.getDndAction()
+                    : getDefaultRollTypeName(request.getRollType());
+            dndService.saveRollResultMessage(
+                    request.getSessionId(),
+                    request.getCharacterName() != null ? request.getCharacterName() : username,
+                    actionName,
+                    request.getExpression(),
+                    result.total,
+                    result.details,
+                    request.getDc() != null ? result.total >= request.getDc() : null
+            );
+            
             return ApiResponse.success(result);
         } catch (IllegalArgumentException e) {
             return ApiResponse.error(e.getMessage());
         }
+    }
+    
+    private String getDefaultRollTypeName(String rollType) {
+        if (rollType == null) return "骰子投掷";
+        return switch (rollType.toUpperCase()) {
+            case "ATTACK" -> "攻击投掷";
+            case "DAMAGE" -> "伤害投掷";
+            case "SAVE" -> "豁免投掷";
+            case "CHECK" -> "属性检定";
+            case "INITIATIVE" -> "先攻投掷";
+            case "SKILL" -> "技能检定";
+            default -> "骰子投掷";
+        };
     }
 
     /**
@@ -423,6 +481,7 @@ public class DndController {
         private String expression;
         private String rollType;  // ATTACK, DAMAGE, SAVE, CHECK, INITIATIVE, SKILL, OTHER
         private String dndAction;
+        private Integer dc;  // 难度等级（可选），用于判断成功/失败
     }
 
     @Data
@@ -861,5 +920,287 @@ public class DndController {
     @Data
     public static class EquipItemRequest {
         private String slot;
+    }
+
+    // ==================== 游戏时间系统 ====================
+
+    /**
+     * 获取会话当前游戏时间
+     */
+    @GetMapping("/game-time/{sessionId}")
+    public ApiResponse<?> getGameTime(@PathVariable String sessionId) {
+        GameTime gameTime = dndService.getOrCreateGameTime(sessionId);
+        return ApiResponse.success(Map.of(
+            "year", gameTime.getGameYear(),
+            "month", gameTime.getGameMonth(),
+            "day", gameTime.getGameDay(),
+            "hour", gameTime.getGameHour(),
+            "minute", gameTime.getGameMinute(),
+            "second", 0,
+            "timePeriod", gameTime.getTimePeriod(),
+            "timePeriodChinese", gameTime.getTimePeriodChinese(),
+            "formattedTime", gameTime.getFormattedTime(),
+            "isNightTime", gameTime.isNightTime()
+        ));
+    }
+
+    /**
+     * 推进游戏时间（分钟）
+     */
+    @PostMapping("/game-time/{sessionId}/advance")
+    public ApiResponse<?> advanceGameTime(@PathVariable String sessionId, @RequestBody AdvanceTimeRequest request) {
+        GameTime gameTime = dndService.advanceGameTime(sessionId, request.getMinutes());
+        return ApiResponse.success(Map.of(
+            "year", gameTime.getGameYear(),
+            "month", gameTime.getGameMonth(),
+            "day", gameTime.getGameDay(),
+            "hour", gameTime.getGameHour(),
+            "minute", gameTime.getGameMinute(),
+            "timePeriod", gameTime.getTimePeriod(),
+            "timePeriodChinese", gameTime.getTimePeriodChinese(),
+            "formattedTime", gameTime.getFormattedTime()
+        ));
+    }
+
+    @Data
+    public static class AdvanceTimeRequest {
+        private Integer minutes;
+    }
+
+    // ==================== 冒险页面专用API ====================
+
+    /**
+     * 获取会话主角信息
+     */
+    @GetMapping("/sessions/{sessionId}/protagonist")
+    public ApiResponse<?> getSessionProtagonist(@PathVariable String sessionId, Authentication auth) {
+        try {
+            String username = auth != null ? auth.getName() : "anonymous";
+            DndCharacter protagonist = dndService.getSessionProtagonist(sessionId, username);
+            return ApiResponse.success(protagonist);
+        } catch (Exception e) {
+            log.error("获取主角信息失败", e);
+            return ApiResponse.error("获取主角信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 发送玩家消息（非流式，返回AI回复和建议）
+     */
+    @PostMapping("/sessions/{sessionId}/messages")
+    public ApiResponse<?> sendMessage(
+            @PathVariable String sessionId,
+            @RequestBody SendMessageRequest request,
+            Authentication auth) {
+        try {
+            Map<String, Object> result = dndService.sendPlayerMessage(
+                    sessionId, request.getContent(), auth.getName());
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("发送消息失败", e);
+            return ApiResponse.error("发送消息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取会话战斗信息
+     */
+    @GetMapping("/sessions/{sessionId}/combat-info")
+    public ApiResponse<?> getSessionCombatInfo(@PathVariable String sessionId) {
+        try {
+            Map<String, Object> combatInfo = dndService.getSessionCombatInfo(sessionId);
+            return ApiResponse.success(combatInfo);
+        } catch (Exception e) {
+            log.error("获取战斗信息失败", e);
+            return ApiResponse.error("获取战斗信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取会话所有状态效果
+     */
+    @GetMapping("/sessions/{sessionId}/conditions")
+    public ApiResponse<?> getSessionConditionsForAdventure(@PathVariable String sessionId) {
+        try {
+            List<Map<String, Object>> conditions = dndService.getSessionConditionsForAdventure(sessionId);
+            return ApiResponse.success(conditions);
+        } catch (Exception e) {
+            log.error("获取状态效果失败", e);
+            return ApiResponse.error("获取状态效果失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取当前激活地图
+     */
+    @GetMapping("/sessions/{sessionId}/map")
+    public ApiResponse<?> getSessionActiveMap(@PathVariable String sessionId) {
+        try {
+            Map<String, Object> mapData = dndService.getSessionActiveMap(sessionId);
+            return ApiResponse.success(mapData);
+        } catch (Exception e) {
+            log.error("获取地图信息失败", e);
+            return ApiResponse.error("获取地图信息失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 恋人系统API ====================
+
+    /**
+     * 处理玩家对恋人请求的响应
+     */
+    @PostMapping("/sessions/{sessionId}/lover-response")
+    public ApiResponse<?> handleLoverResponse(
+            @PathVariable String sessionId,
+            @RequestBody LoverResponseRequest request,
+            Authentication auth) {
+        try {
+            Map<String, Object> result = dndService.handleLoverResponse(
+                    sessionId,
+                    request.isAccept(),
+                    request.getNpcId(),
+                    request.getMethod(),
+                    auth.getName()
+            );
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("处理恋人响应失败", e);
+            return ApiResponse.error("处理失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 处理待处理操作（接受/拒绝）
+     */
+    @PostMapping("/sessions/{sessionId}/action")
+    public ApiResponse<?> handleAction(
+            @PathVariable String sessionId,
+            @RequestBody ActionRequest request,
+            Authentication auth) {
+        try {
+            Map<String, Object> result = dndService.handlePlayerAction(
+                    sessionId,
+                    request.getAction(),
+                    request.getType(),
+                    request.getTargetNpcId(),
+                    auth.getName()
+            );
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("处理操作失败", e);
+            return ApiResponse.error("处理失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 发送结构化消息（包含行动指令）
+     */
+    @PostMapping("/sessions/{sessionId}/structured-message")
+    public ApiResponse<?> sendStructuredMessage(
+            @PathVariable String sessionId,
+            @RequestBody StructuredMessageRequest request,
+            Authentication auth) {
+        try {
+            Map<String, Object> result = dndService.sendStructuredMessage(
+                    sessionId,
+                    request,
+                    auth.getName()
+            );
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("发送结构化消息失败", e);
+            return ApiResponse.error("发送失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取告白成功率
+     */
+    @GetMapping("/sessions/{sessionId}/proposal-rate/{npcId}")
+    public ApiResponse<?> getProposalRate(
+            @PathVariable String sessionId,
+            @PathVariable String npcId,
+            Authentication auth) {
+        try {
+            double rate = dndService.calculateProposalRate(sessionId, npcId);
+            return ApiResponse.success(Map.of("successRate", rate));
+        } catch (Exception e) {
+            log.error("计算告白成功率失败", e);
+            return ApiResponse.error("计算失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取强迫成功率
+     */
+    @GetMapping("/sessions/{sessionId}/coercion-rate/{npcId}")
+    public ApiResponse<?> getCoercionRate(
+            @PathVariable String sessionId,
+            @PathVariable String npcId,
+            Authentication auth) {
+        try {
+            double rate = dndService.calculateCoercionRate(sessionId, npcId);
+            return ApiResponse.success(Map.of("successRate", rate));
+        } catch (Exception e) {
+            log.error("计算强迫成功率失败", e);
+            return ApiResponse.error("计算失败: " + e.getMessage());
+        }
+    }
+
+    @Data
+    public static class SendMessageRequest {
+        private String content;
+    }
+
+    @Data
+    public static class LoverResponseRequest {
+        private boolean accept;      // true=接受, false=拒绝
+        private String npcId;        // NPC ID
+        private String method;       // CONFESSION/FORCED/HIGH_IMPRESSION
+    }
+
+    @Data
+    public static class ActionRequest {
+        private String action;        // ACCEPT/REJECT/DELAY
+        private String type;          // PROPOSAL/DEAL/SURRENDER/FLEE/INVITATION/PLOT_CHOICE
+        private String targetNpcId;   // 目标NPC
+    }
+
+    @Data
+    public static class StructuredMessageRequest {
+        private String content;
+        private String action;                // CHAT/ROLL_CHECK/ATTACK/CAST_SPELL/USE_ITEM/MOVE/LOVER_PROPOSE等
+        private String ability;                // STRENGTH/DEXTERITY等
+        private String skill;                 // ATHLETICS/PERCEPTION等
+        private String attackType;             // MELEE/RANGED/PRECISE
+        private String weaponType;            // SIMPLE/MARTIAL
+        private String spellName;             // 火球术等
+        private Integer spellLevel;           // 法术等级
+        private String itemName;             // 物品名
+        private String direction;              // 移动方向
+        private String loverMethod;           // SINCERE/ROMANTIC/FORCED
+        private String giftType;              // 礼物类型
+        private Integer intimateLevel;        // 亲密等级
+        private String actionContext;         // 上下文
+        private Boolean advantage;            // 是否有优势
+    }
+
+    /**
+     * 获取告白状态（是否正在等待告白回复等）
+     */
+    @GetMapping("/sessions/{sessionId}/confession-status")
+    public ApiResponse<?> getConfessionStatus(@PathVariable String sessionId, Authentication auth) {
+        try {
+            // 获取当前会话的告白相关状态
+            Map<String, Object> status = Map.of(
+                    "waitingForResponse", false,
+                    "pendingNpcId", "",
+                    "cooldownHours", 0
+            );
+            return ApiResponse.success(status);
+        } catch (Exception e) {
+            log.error("获取告白状态失败", e);
+            return ApiResponse.error("获取失败: " + e.getMessage());
+        }
     }
 }

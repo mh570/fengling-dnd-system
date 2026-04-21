@@ -34,8 +34,8 @@ public class SystemService {
     /**
      * 获取系统资源信息
      */
-    public com.fengling.remote.entity.SystemInfo getSystemInfo() {
-        com.fengling.remote.entity.SystemInfo info = new com.fengling.remote.entity.SystemInfo();
+    public com.fengling.remote.entity.AppSystemInfo getSystemInfo() {
+        com.fengling.remote.entity.AppSystemInfo info = new com.fengling.remote.entity.AppSystemInfo();
 
         // CPU
         CentralProcessor cpu = si.getHardware().getProcessor();

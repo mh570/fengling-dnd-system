@@ -53,7 +53,7 @@ public class CpuHistoryService implements CommandLineRunner {
         // 先采样一次以初始化网络基准值
         try {
             Thread.sleep(2000);
-            com.fengling.remote.entity.SystemInfo info = systemService.getSystemInfo();
+            com.fengling.remote.entity.AppSystemInfo info = systemService.getSystemInfo();
             prevNetworkSent = info.getNetworkBytesSent();
             prevNetworkRecv = info.getNetworkBytesRecv();
         } catch (Exception ignored) {}
@@ -76,7 +76,7 @@ public class CpuHistoryService implements CommandLineRunner {
      */
     public void recordSystemUsage() {
         try {
-            com.fengling.remote.entity.SystemInfo info = systemService.getSystemInfo();
+            com.fengling.remote.entity.AppSystemInfo info = systemService.getSystemInfo();
 
             // 计算网络速率（Bytes/s）
             double sentRate = 0;

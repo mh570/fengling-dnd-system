@@ -6,7 +6,7 @@ import lombok.Data;
  * 系统资源信息实体
  */
 @Data
-public class SystemInfo {
+public class AppSystemInfo {
     // CPU
     private double cpuUsage;
     private int cpuCores;
