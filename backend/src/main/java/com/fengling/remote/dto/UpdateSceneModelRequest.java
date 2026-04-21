@@ -25,4 +25,7 @@ public class UpdateSceneModelRequest {
      * 是否启用
      */
     private Boolean isActive;
+
+
+    //测试测试
 }
